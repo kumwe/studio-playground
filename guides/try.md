@@ -11,13 +11,17 @@ Your draft lives in this tab. Choose **Download project JSON** before you reload
 
 The **Model** defines the title field. The **Blueprint** connects a heading to that field. **Content** holds the words for this tour. You can change those words without rearranging the page or saving a revision.
 
-To see how a PHP application could render the same draft, try the separate Producer demo. It runs PHP in your browser and leaves the draft unpublished.
-
 ## Keep a copy
 
 Choose **Download project JSON** to keep the layout, field definitions and values together in `kumwe-studio-project.json`. To resume, choose **Import project JSON** and select that file. Check that your new title reappears. Import replaces the current draft.
 
 **Download save-intent JSON** shows what Studio would ask an application to save. For example, **Save as new type** describes a reusable layout and fields without this tour’s values. This file cannot reopen the project. Neither download publishes a page.
+
+## Preview the tour with PHP
+
+1. After downloading your project, open **PHP demo**. This page has its own editor. Choose **Import project JSON** and select your downloaded tour.
+2. Choose **Start PHP preview**. The first run loads PHP and Kumwe Producer in your browser. Check that the preview shows your new heading.
+3. Change **Tour title** again and press Tab. Producer updates the preview automatically. Choose **Stop PHP preview** when you are finished. Download the project again to keep the latest edit.
 
 ## Build a second page
 

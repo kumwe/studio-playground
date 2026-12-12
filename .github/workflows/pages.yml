@@ -1,0 +1,102 @@
+name: Studio playground and guides
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '13,43 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-pages-${{ github.event.pull_request.number || 'production' }}
+  # A routine poll must not cancel a pending site update.
+  queue: max
+
+jobs:
+  build:
+    name: Check the released playground
+    if: >-
+      github.repository == 'kumwe/studio-playground' &&
+      (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      pages_artifact: ${{ steps.upload.outcome }}
+    steps:
+      - name: Check out the playground
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Compare the public Studio release with the live playground
+        id: release
+        if: github.event_name == 'schedule'
+        run: npm run changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Resolve and verify the public release and build the site
+        id: site
+        if: github.event_name != 'schedule' || steps.release.outputs.changed == 'true'
+        run: npm run build
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Check the generated release record and run Chromium tests
+        id: verify
+        if: steps.site.outcome == 'success'
+        run: |
+          test -s dist/index.html
+          test -s dist/release.json
+          ./node_modules/.bin/playwright install --with-deps chromium
+          npm test
+
+      - name: Share a downloadable copy for pull request review
+        if: github.event_name == 'pull_request' && steps.verify.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: studio-playground-pr-${{ github.event.pull_request.number }}
+          path: dist
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Upload the tested Pages site from main
+        id: upload
+        if: >-
+          github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+          steps.verify.outcome == 'success'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy the verified playground to Pages
+    needs: build
+    if: >-
+      github.repository == 'kumwe/studio-playground' && github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request' && needs.build.outputs.pages_artifact == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
