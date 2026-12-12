@@ -80,9 +80,49 @@ function filesAt(directory) {
     .sort();
 }
 
+// Producer vendors a subset of the Studio release. Check the whole archive
+// identity and both copies of every browser file that Producer actually pins.
+export function verifyProducerPin(files, distribution) {
+  const root = 'producer/resources/studio-contract/';
+  const pin = JSON.parse(files[root + 'PIN.json']);
+  const { authoring_archive: archive, resolved_assets: assets } = pin.browser_artifacts;
+  const npm = pin.package_provenance.find((pkg) => pkg.name === '@kumwe/studio');
+  const module = assets.find((asset) => asset.role === 'browser-module');
+  if (
+    pin.pin !== 'kumwe-producer-studio-contract' ||
+    pin.source.release !== producerStudio ||
+    distribution.version !== producerStudio ||
+    pin.protocol_version !== distribution.protocol ||
+    pin.corpus_manifest_digest !== distribution.corpusManifestDigest ||
+    pin.release_record.sha256 !== distribution.releaseRecordSha256 ||
+    archive.archive_url !== distribution.archiveUrl ||
+    archive.archive_sha256 !== distribution.archiveSha256 ||
+    archive.manifest_sha256 !== sha256(distribution.raw) ||
+    npm?.version !== producerStudio ||
+    npm.integrity !== distribution.npmIntegrity ||
+    module?.file !== 'browser/' + distribution.entry
+  ) {
+    throw new Error('Studio distribution does not match the Producer contract pin.');
+  }
+  for (const { file, sha256: expected } of pin.files) {
+    const source = files[root + file];
+    if (typeof source !== 'string' || sha256(source) !== expected) {
+      throw new Error('Producer contract file mismatch: ' + file);
+    }
+    if (file.startsWith('browser/')) {
+      const path = file.slice('browser/'.length);
+      const bytes = path === 'studio-assets.json' ? distribution.raw : distribution.files.get(path);
+      if (!bytes || sha256(bytes) !== expected) {
+        throw new Error('Studio browser file differs from the Producer pin: ' + path);
+      }
+    }
+  }
+  return pin.source;
+}
+
 // A single verified data file preserves Producer's relative filesystem and exact
 // bytes. Studio project input is always supplied separately, after startup.
-function packProducer(directory, output) {
+function packProducer(directory, output, distribution) {
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
   const files = {
     'render.php': decoder.decode(readFileSync(join(import.meta.dirname, 'render.php'))),
@@ -92,15 +132,14 @@ function packProducer(directory, output) {
       files['producer/' + name] = decoder.decode(readFileSync(join(directory, name)));
     }
   }
-  const pin = JSON.parse(files['producer/resources/studio-contract/PIN.json']);
-  if (pin.source.release !== producerStudio) throw new Error('Unexpected Producer contract');
+  const source = verifyProducerPin(files, distribution);
   const bytes = gzipSync(JSON.stringify(files), { level: 9 });
   writeFileSync(join(output, 'producer.bin'), bytes);
   writeFileSync(join(output, 'producer.js'), `export const integrity = '${sri(bytes)}';\n`);
-  return pin.source;
+  return source;
 }
 
-export async function buildPhp(directory) {
+export async function buildPhp(directory, distribution) {
   mkdirSync(cache, { recursive: true });
   const temp = mkdtempSync(join(cache, 'build-'));
   const runtime = join(temp, 'php');
@@ -137,7 +176,7 @@ export async function buildPhp(directory) {
       join(directory, 'LICENSES.txt'),
       Buffer.concat(texts.map((text) => Buffer.from(text))),
     );
-    const studio = packProducer(library, directory);
+    const studio = packProducer(library, directory, distribution);
     writeFileSync(
       join(directory, 'worker.js'),
       readFileSync(join(import.meta.dirname, 'worker.js')),

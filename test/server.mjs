@@ -3,7 +3,6 @@ import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, resolve } from 'node:path';
 
-const root = resolve(import.meta.dirname, '../dist');
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',
@@ -16,7 +15,10 @@ const mime = {
 };
 
 // No fallback rewriting, custom response headers or database. Mirror a project Pages origin.
-export async function serve(base = '/studio-playground/') {
+export async function serve(
+  base = '/studio-playground/',
+  root = resolve(import.meta.dirname, '../dist'),
+) {
   const server = createServer(async (req, res) => {
     try {
       const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);

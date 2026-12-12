@@ -19,7 +19,7 @@ Choose **Download project JSON** to keep the layout, field definitions and value
 
 ## Preview the tour with PHP
 
-1. After downloading your project, open **PHP demo**. This page has its own editor. Choose **Import project JSON** and select your downloaded tour.
+1. Stay in the editor if you see **Start PHP preview**. If your release is ahead of Producer, download your project and open **PHP demo**. This separate editor offers the matching release and accepts compatible project files via **Import project JSON**.
 2. Choose **Start PHP preview**. The first run loads PHP and Kumwe Producer in your browser. Check that the preview shows your new heading.
 3. Change **Tour title** again and press Tab. Producer updates the preview automatically. Choose **Stop PHP preview** when you are finished. Download the project again to keep the latest edit.
 

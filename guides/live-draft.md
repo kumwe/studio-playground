@@ -1,23 +1,48 @@
 # Preview an unsaved draft
 
-Change a heading bound to an Entry field. The author should be able to see that heading in the site's
-theme while the saved item, reusable type and public page stay unchanged.
-
-**Status** — The playground renders locally. The hosted workflow below is a design proposal.
+The playground can render an unsaved edit with PHP in your browser. Previewing the same edit
+with a site's private data, permissions and theme requires the proposed host workflow below.
 Studio 0.1.0-beta.14 does not implement the proposed HTTP operations. Keep
 `session.preview.enabled` false on configured HTTP mounts using that release.
 
 ## What you can try today
 
-Open the walking tour sample. In **Content**, change **Tour title** and press Tab. The local canvas
-follows the Entry command without a save. In beta.14 an ordinary Content text field commits on
-change, usually when focus leaves the field. The selected block's scalar text control already
-updates as you type.
+Select **Start PHP preview** directly in a compatible editor. The separate **PHP demo**
+always offers a matching editor and Producer. Each page opens its own draft, so download
+your project before switching and use **Import project JSON** to reopen a compatible project.
+
+1. In the walking tour, choose **Start PHP preview**. Wait for **Current draft** and the heading
+   **Explore Windhoek on foot**.
+2. In **Content**, change **Tour title** to **Ontdek Windhoek te voet** and press Tab. Both the PHP
+   preview and the **Blueprint** canvas follow the accepted change automatically. In beta.14 this
+   field commits when you leave it. A selected block's scalar text control updates as you type.
+3. Open **Inspect the current Model, Blueprint and Entry**. Change the title again and press Tab.
+   Only the Entry value should change. Even after two quick edits the preview should show the
+   last title.
+4. Choose **Stop PHP preview**. The result clears and the draft remains editable. Restarting uses
+   the current draft. Choose **Download project JSON** before leaving the page to keep your work.
+
+## How the local preview works
+
+The PHP demo pairs Studio 0.1.0-beta.14 with Producer 0.9.0. A browser worker runs PHP 8.4
+using WebAssembly.
+On each accepted edit or project replacement, the playground clears the previous result and
+exports the project. It allows one active render and keeps only the newest pending snapshot.
+It displays a result only if the request still matches the latest generation and the exported
+project bytes still match. Stopping terminates the worker. A failed render or a 45-second timeout
+leaves the local editor available.
+
+The worker validates a canonical project and resolves static values and direct Entry fields.
+Missing data, private queries and transforms can produce a fallback or an unavailable value.
+The sandboxed frame displays HTML and CSS with interaction disabled. The separate **Public example**
+shows a fixed tour with its own theme and itinerary. Editing your draft cannot change that page.
+
+## Which previews exist today?
 
 | Surface                   | What it shows                                                | Boundary                                                                                        |
 | ------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
 | Local canvas              | Unsaved layout, static values and direct Entry bindings      | The browser cannot supply private host queries, transforms or the site's full rendering policy. |
-| Playground PHP preview    | A snapshot rendered locally by Producer                      | Run it again after an edit. The playground has no authenticated App session.                    |
+| Playground PHP preview    | Producer output refreshed after accepted edits               | Runs only while enabled, without an authenticated App session.                                  |
 | Studio reference host     | An unsaved Blueprint staged in memory over a preview channel | The sample resolver leaves Entry and context bindings unresolved.                               |
 | Kumwe App Content preview | The accepted item rendered by the authenticated host         | The App asks the author to save dirty or new items before using this view.                      |
 
