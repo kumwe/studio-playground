@@ -3,6 +3,8 @@ export function enablePreview(editor) {
   const button = document.getElementById('php-toggle');
   const status = document.getElementById('php-status');
   const panel = document.getElementById('php-result');
+  const jump = document.querySelector('.return');
+  const messageArea = document.getElementById('php-message');
   const frame = document.getElementById('php-page');
   const code = document.getElementById('markup');
   const workerURL = new URL('./worker.js', import.meta.url).href;
@@ -30,7 +32,8 @@ export function enablePreview(editor) {
     worker = active = pending = undefined;
     clearResult();
     panel.hidden = true;
-    status.textContent = message;
+    jump.hidden = true;
+    messageArea.textContent = message;
     button.textContent = 'Start PHP preview';
     button.setAttribute('aria-pressed', 'false');
   }
@@ -121,6 +124,8 @@ export function enablePreview(editor) {
       button.textContent = 'Stop PHP preview';
       button.setAttribute('aria-pressed', 'true');
       panel.hidden = false;
+      jump.hidden = false;
+      messageArea.textContent = '';
       refresh();
     } catch {
       fail();

@@ -9,6 +9,7 @@ import {
   producerStudio,
   sri,
 } from './release.mjs';
+import { createTour } from './sample.mjs';
 import { buildPhp } from './php/build.mjs';
 
 const root = import.meta.dirname;
@@ -27,10 +28,18 @@ for (const selected of [primary, latest])
     releases.set(selected.version, browserDistribution(selected));
 if (!releases.has(producerStudio)) releases.set(producerStudio, pinnedDistribution());
 const active = releases.get(primary.version);
+const sourceTour = read('examples/public/tour.json');
+for (const distribution of releases.values()) {
+  distribution.tour = await createTour(distribution, sourceTour);
+}
+if (releases.get(producerStudio).tour !== sourceTour) {
+  throw new Error('Rebuild the public example with the pinned Studio and Producer versions.');
+}
 const guides = [
   ['try', 'Try the builder'],
   ['integrate', 'Integration'],
   ['publish', 'Publishing'],
+  ['runtime', 'Browser PHP'],
   ['live-draft', 'Live preview design'],
 ];
 const pages = guides.map(([slug, title]) => ({
@@ -46,13 +55,12 @@ rmSync(dist, { recursive: true, force: true });
 put('.nojekyll', '');
 put('icon.svg', icon);
 put('site.css', read('public/site.css'));
-put('tour.json', read('examples/public/tour.json'));
+put('tour.json', active.tour);
 cpSync(join(root, 'examples/public/page'), join(dist, 'example'), { recursive: true });
-const php = await buildPhp(join(dist, 'php'));
+const php = await buildPhp(join(dist, 'php'), releases.get(producerStudio));
 put('php/preview.js', read('public/preview.js'));
 
-function shell(title, base, current, body, extra = '') {
-  const lab = current === 'php/';
+function shell(title, base, current, body, extra = '', lab = false) {
   const policy = [
     "default-src 'none'",
     "script-src 'self'",
@@ -86,7 +94,7 @@ ${extra}
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap top-inner">
 <a class="brand" href="${base}"><img width="30" height="30" src="${base}icon.svg" alt="">Kumwe <span>Studio</span></a>
-<nav aria-label="Playground">${nav.map(([path, label]) => link(base + path, label, path === current)).join('')}</nav>
+<nav aria-label="Playground">${nav.map(([path, label]) => link(base + path, label, path === current || (!path && ['latest/', 'stable/'].includes(current)))).join('')}</nav>
 </div></header>
 <main id="main" class="wrap">${body}</main>
 <footer class="wrap"><strong>Kumwe Studio</strong> ${link(base + 'example/', 'Example public page')} ${link(base + 'agents.md', 'Agent guide')} ${link(base + 'release.json', 'Release data')} ${link(base + 'licenses.txt', 'Licenses')} ${link('https://github.com/kumwe/studio-playground', 'Source')}</footer>
@@ -101,6 +109,7 @@ function identity(d) {
     protocol,
     archiveSha256,
     archiveUrl,
+    releaseRecordSha256,
     npmIntegrity,
     entry,
   } = d;
@@ -111,6 +120,7 @@ function identity(d) {
     protocol,
     archiveSha256,
     archiveUrl,
+    releaseRecordSha256,
     npmIntegrity,
     entry,
   };
@@ -119,37 +129,46 @@ function identity(d) {
 function editor(path, d) {
   const lab = path === 'php/';
   const base = path ? '../' : './';
+  const compatible = d.version === producerStudio;
   const module = d.files.get(d.entry);
   const program = read('public/editor.js')
     .replace("'./studio.js'", JSON.stringify('./' + d.entry))
+    .replace("'./preview.js'", JSON.stringify(base + 'php/preview.js'))
     .replace(
       /import\s*\{\s*tour\s*\}\s*from\s*['"]\.\/tour\.js['"];?/u,
-      'const tour=' + read('examples/public/tour.json') + ';',
+      () => 'const tour=' + d.tour + ';',
     );
   put(path + d.entry, module);
   put(path + 'editor.js', program);
   const tracks = stable
     ? link(base + 'stable/', 'Stable ' + stable.version, path === 'stable/' || !path)
     : '<span>Stable pending</span>';
+  const toggle =
+    '<button type="button" id="php-toggle" disabled aria-pressed="false" aria-controls="php-result">Start PHP preview</button>';
   const labIntro = `<section class="lab" aria-label="Local PHP rendering">
  <div><strong>Producer 0.9.0 · PHP ${php.phpVersion}</strong>
- <p>Load PHP once to preview each edit in this tab. The runtime and data total about 19 MB before compression. No server receives your draft.</p></div>
- <button type="button" id="php-toggle" disabled class="primary" aria-pressed="false">Start PHP preview</button>
- <p id="php-status" role="status">Ready to start · ${link('./LICENSES.txt', 'Runtime licenses')}</p>
- <div id="php-result" hidden>
- <iframe sandbox="" title="PHP draft without scripts" id="php-page" hidden></iframe>
+ <p>Preview each edit in this tab. PHP and its data load on demand, about 19 MB before compression. No server receives your draft. ${link('./LICENSES.txt', 'Runtime licenses')}</p></div>
+ ${toggle}</section>`;
+  const viewer = `<section id="php-result" aria-label="PHP output" tabindex="-1" hidden>
+ <div class="preview-tools"><p id="php-status" role="status"></p>${link('#editor', 'Back to editor')}</div>
+ <iframe sandbox="" title="PHP draft without scripts" id="php-page" tabindex="-1" hidden></iframe>
  <details><summary>HTML, CSS and requested enhancements</summary><pre id="markup"></pre></details>
- </div></section>`;
+ </section>`;
   const page = `<div class="toolbar">
  <div><div class="overline">${lab ? 'Browser PHP' : 'Playground'} <span class="version">${d.version}</span> <span id="catalogue"></span></div>
  <h1>${lab ? 'Preview a draft with PHP' : 'Build a page in Studio'}</h1>
  <p id="feedback" role="status">Open <strong>Content</strong>, edit <strong>Tour title</strong> and press Tab. Check the heading in <strong>Blueprint</strong>.</p></div>
- <div class="actions"><button type="button" id="sample">Restore tour</button><button type="button" id="blank" class="primary">Start blank</button></div>
+ <div class="actions">${compatible && !lab ? toggle : ''}<button type="button" id="sample">Restore tour</button><button type="button" id="blank" class="primary">Start blank</button></div>
  </div>
  ${lab ? labIntro : `<div class="tracks">${tracks}${link(base + 'latest/', 'Latest ' + latest.version, path === 'latest/' || (!path && !stable))}${link('./starter.zip', 'Download starter ↓')}${link(base + 'guides/integrate/', 'Embed Studio →')}</div>`}
  <noscript>Enable JavaScript to edit. The guides and example public page work without it.</noscript>
  <p id="loading">Opening the local editor…</p>
- <div id="editor"></div>
+ <p id="php-message" role="status"></p>
+ <div class="workspace">
+ ${compatible ? viewer : ''}
+ <div id="editor" tabindex="-1"></div>
+ </div>
+ ${compatible ? '<a class="return" href="#php-result" hidden>Jump to PHP preview</a>' : ''}
  <details id="project"><summary>Inspect the current Model, Blueprint and Entry</summary><pre id="snapshot"></pre></details>
  <p class="more">This is a local draft. Download project JSON to keep it before changing pages. ${link('https://github.com/kumwe/studio/releases/tag/studio-v' + d.version, 'Studio ' + d.version + ' release notes')}</p>`;
   put(
@@ -161,6 +180,7 @@ function editor(path, d) {
       page,
       `<link rel="modulepreload" href="./${d.entry}" crossorigin="anonymous" integrity="${sri(module)}">
 <script type="module" src="./editor.js" crossorigin="anonymous" integrity="${sri(program)}"></script>`,
+      compatible,
     ),
   );
   if (!lab) starter(path, d);
@@ -182,7 +202,7 @@ function starter(path, d) {
     path + 'starter/README.txt',
     `Studio ${d.version}\nServe this folder from a static web server. For example, run\npython3 -m http.server 8080 --bind 127.0.0.1\nThen open http://127.0.0.1:8080/ and import tour.json.\nThe editor keeps data in this tab. Download project JSON to keep edits.\n\n${d.archiveUrl}\nSHA-256 ${d.archiveSha256}\n`,
   );
-  put(path + 'starter/tour.json', read('examples/public/tour.json'));
+  put(path + 'starter/tour.json', d.tour);
   for (const [name, bytes] of d.files)
     if (
       name === d.entry ||
@@ -215,7 +235,14 @@ const info = {
   latest: latest.version,
   stable: stable?.version ?? null,
   releases: [...releases.values()].map(identity),
-  producer: { version: '0.9.0', studio: producerStudio, php: php.phpVersion },
+  producer: {
+    version: '0.9.0',
+    studio: producerStudio,
+    php: php.phpVersion,
+    source: php.producer.url,
+    sha256: php.producer.sha256,
+    runtime: { source: php.php.url, sha256: php.php.sha256 },
+  },
 };
 put('release.json', json(info));
 

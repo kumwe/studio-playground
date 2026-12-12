@@ -75,29 +75,32 @@ test(
     await start.click();
     await rendered(resumed);
 
-    await t.test('active PHP follows consecutive file imports, Start blank and Restore tour', async () => {
-      const project = await editor.evaluate((runtime) => JSON.parse(runtime.exportProjectJson()));
-      const file = editor.locator('input[type="file"][accept=".json,application/json"]');
-      // Consecutive imports announce the same status, even when their contents differ.
-      for (const title of ['First imported walk', 'Second imported walk']) {
-        project.state.entry.values.title = title;
-        await file.setInputFiles({
-          name: 'walk.json',
-          mimeType: 'application/json',
-          buffer: Buffer.from(JSON.stringify(project)),
-        });
-        await editor.locator('.local-canvas-host h2', { hasText: title }).waitFor();
-        await rendered(title);
-      }
+    await t.test(
+      'active PHP follows consecutive file imports, Start blank and Restore tour',
+      async () => {
+        const project = await editor.evaluate((runtime) => JSON.parse(runtime.exportProjectJson()));
+        const file = editor.locator('input[type="file"][accept=".json,application/json"]');
+        // Consecutive imports announce the same status, even when their contents differ.
+        for (const title of ['First imported walk', 'Second imported walk']) {
+          project.state.entry.values.title = title;
+          await file.setInputFiles({
+            name: 'walk.json',
+            mimeType: 'application/json',
+            buffer: Buffer.from(JSON.stringify(project)),
+          });
+          await editor.locator('.local-canvas-host h2', { hasText: title }).waitFor();
+          await rendered(title);
+        }
 
-      page.once('dialog', (dialog) => dialog.accept());
-      await page.getByRole('button', { name: 'Start blank', exact: true }).click();
-      await preview.locator('main:empty').waitFor({ state: 'attached' });
-      assert.deepEqual((await snapshot()).blueprint.roots, []);
-      assert.equal(await stop.getAttribute('aria-pressed'), 'true');
-      await page.getByRole('button', { name: 'Restore tour', exact: true }).click();
-      await rendered(before.entry.values.title);
-    });
+        page.once('dialog', (dialog) => dialog.accept());
+        await page.getByRole('button', { name: 'Start blank', exact: true }).click();
+        await preview.locator('main:empty').waitFor({ state: 'attached' });
+        assert.deepEqual((await snapshot()).blueprint.roots, []);
+        assert.equal(await stop.getAttribute('aria-pressed'), 'true');
+        await page.getByRole('button', { name: 'Restore tour', exact: true }).click();
+        await rendered(before.entry.values.title);
+      },
+    );
 
     assert.deepEqual(writes, []);
     assert.deepEqual(errors, []);

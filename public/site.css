@@ -226,7 +226,6 @@ details {
 .lab p {
   max-width: 76ch;
 }
-#php-status,
 #php-result {
   flex: 0 0 100%;
   min-width: 0;
@@ -456,5 +455,57 @@ th {
   }
   footer strong {
     flex-basis: 100%;
+  }
+}
+
+#php-result {
+  min-width: 0;
+  margin-bottom: 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  padding: 1rem;
+}
+.preview-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.86rem;
+  margin-bottom: 0.7rem;
+  gap: 0.4rem;
+}
+.preview-tools #php-status {
+  flex: 1 1 auto;
+}
+#php-message:not(:empty) {
+  margin-bottom: 0.75rem;
+}
+#markup,
+#snapshot {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1160px) {
+  .workspace:has(#php-result:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+  }
+  #php-result {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+  #php-page {
+    height: clamp(16rem, 59vh, 48rem);
+  }
+  #editor {
+    grid-row: 1;
+    grid-column: 1;
   }
 }

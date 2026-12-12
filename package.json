@@ -2,7 +2,9 @@
   "name": "kumwe-studio-playground",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test test/*.test.mjs",
