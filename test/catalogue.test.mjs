@@ -7,15 +7,29 @@ import { serve } from './server.mjs';
 test('the released palette renders and reopens every block and pattern', async (t) => {
   const { url, close } = await serve();
   t.after(close);
+  const release = await (await fetch(url + 'release.json')).json();
+  const channels = [['', release.version]];
+  if (release.latest !== release.version) channels.push(['latest/', release.latest]);
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   t.after(() => browser.close());
-  const page = await browser.newPage({ viewport: { width: 1600, height: 960 } });
+  for (const [path, version] of channels) {
+    await t.test(`/${path} Studio ${version}`, async (channel) => {
+      const { entry } = release.releases.find((item) => item.version === version);
+      const assets = new URL('../dist/' + path + 'assets/', import.meta.url);
+      const modules = readdirSync(assets).filter((name) =>
+        /^studio-browser-[a-f0-9]{16}\.min\.js$/.test(name),
+      );
+      assert.deepEqual(modules.map((name) => 'assets/' + name), [entry]);
+      const page = await browser.newPage({ viewport: { width: 1600, height: 960 } });
+      channel.after(() => page.close());
+      await checkCatalogue(page, url + path, entry);
+    });
+  }
+});
+
+async function checkCatalogue(page, url, entry) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  const modules = readdirSync(new URL('../dist/assets/', import.meta.url)).filter((name) =>
-    /^studio-browser-[a-f0-9]{16}\.min\.js$/.test(name),
-  );
-  assert.equal(modules.length, 1);
   await page.goto(url);
   const editor = page.locator('kumwe-studio-standalone');
   await editor.locator('button.pattern-apply').first().waitFor({ state: 'attached' });
@@ -73,9 +87,9 @@ test('the released palette renders and reopens every block and pattern', async (
       for (const { type } of blocks) await check(type, false);
       return { blocks: blocks.length, patterns: patterns.length };
     },
-    new URL('assets/' + modules[0], url).href,
+    new URL(entry, url).href,
   );
   assert.ok(counts.blocks >= 45);
   assert.ok(counts.patterns >= 10);
   assert.deepEqual(errors, []);
-});
+}

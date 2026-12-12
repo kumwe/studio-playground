@@ -89,7 +89,7 @@ Expect `0.1.0-beta.14`. Use [StudioDeploymentEmitter](https://github.com/kumwe/p
 
 ### Other server languages
 
-Implement the same [HTTP contract](https://github.com/kumwe/studio/blob/83fac0b49c7cf91b8becbed507ded288c034b5b4/docs/contracts/host-transport.md) in your own services. Vendor the matching `@kumwe/studio-protocol/schemas` and verify `@kumwe/studio-testkit/corpus-manifest.json` against the release digest. Replay `vectors/authoring-http/transport-matrix.json`, `vectors/host` and `vectors/host-sequence` in your native test runner. The [porting guide](https://github.com/kumwe/producer/blob/c304b2befbb2c694a00b6fdab8a0cb36aa724ed1/docs/porting-guide.md) covers canonical JSON, rendering and stylesheets.
+Implement the same [HTTP contract](https://github.com/kumwe/studio/blob/83fac0b49c7cf91b8becbed507ded288c034b5b4/docs/contracts/host-transport.md) in your own services. For this example, install `@kumwe/studio-protocol@0.1.0-beta.14` and `@kumwe/studio-testkit@0.1.0-beta.14` as exact development dependencies. Copy the schema files from the protocol package’s `schemas/` directory. Verify `@kumwe/studio-testkit/corpus-manifest.json` against the release digest. Replay `vectors/authoring-http/transport-matrix.json`, `vectors/host` and `vectors/host-sequence` in your native test runner. The [porting guide](https://github.com/kumwe/producer/blob/c304b2befbb2c694a00b6fdab8a0cb36aa724ed1/docs/porting-guide.md) covers canonical JSON, rendering and stylesheets.
 
 ## Check preview and publication
 

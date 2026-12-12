@@ -186,7 +186,7 @@ export function browserDistribution({ version, channel, assets }) {
     });
   if (
     !browser.raw.equals(npmFile('studio-assets.json')) ||
-    !browser.files.get(browser.entry).equals(npmFile(browser.entry))
+    [...browser.files].some(([path, bytes]) => !bytes.equals(npmFile(path)))
   )
     throw new Error('npm and GitHub Studio distributions differ.');
   return {

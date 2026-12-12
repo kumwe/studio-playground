@@ -1,18 +1,61 @@
-# Studio playground and integration guides
+# Kumwe Studio playground
 
-This site pairs the released Studio browser module with working examples. The editor starts locally.
-Visitors can edit a sample, start blank, inspect their draft and download a project without an account.
-The host guides explain how to add persistence, authenticated preview and publication.
+After deployment, open [the playground](https://kumwe.github.io/studio-playground/) to try the released [Kumwe Studio](https://github.com/kumwe/studio) editor without signing in. In **Content**, change **Tour title** and press Tab. Check the new heading in **Blueprint**. Choose **Start PHP preview** to watch [Kumwe Producer](https://github.com/kumwe/producer) render the unsaved draft in this tab.
 
-## Release selection
+Choose **Download project JSON** to keep a draft before changing pages or reloading. **Download starter** provides a self-contained editor, the sample project and the matching notices. Extract it and serve it over HTTP.
 
-The default playground tracks the highest verified stable Studio version. Until the first stable release,
-it shows the latest verified beta or release candidate with its prerelease label. A failed check must leave the previous
-deployment in place. Pull requests build and test the site without publishing it.
+## Find the right guide
 
-## Hosting
+| Goal                                                        | Start here                                                                          |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Try the sample, a blank page, patterns and mobile views     | [Try the builder](guides/try.md)                                                    |
+| Mount Studio or connect an authenticated host               | [Integration](guides/integrate.md)                                                  |
+| Render HTML and CSS, then decide which revisions to publish | [Publishing](guides/publish.md) and [reproducible public example](examples/public/) |
+| Run JoomEngine PHP-WASM with Producer                       | [Browser PHP](guides/runtime.md)                                                    |
+| Design authenticated preview for unsaved changes            | [Live preview design](guides/live-draft.md)                                         |
+| Work on the playground or integrate from an agent           | [Agent instructions](AGENTS.md)                                                     |
 
-Use GitHub Pages with GitHub Actions as the source for this repository. Verify the domain, configure
-`studio.kumwe.net` in Pages settings, then point the `studio` DNS CNAME at `kumwe.github.io` and enforce
-HTTPS. The site must also work under the project path `/studio-playground/`. Do not put credentials, uploaded
-projects or host configuration for a live application in the Pages artifact.
+The public example is a fixed rendering. The playground has no access to an application's private media, database, authentication, saves or publication workflow. A local preview cannot grant access to those resources. The proposed hosted preview operations still require changes to the Studio contract, Producer and the host.
+
+## Run from source
+
+Use Linux, Node.js 24, npm, curl, GNU tar, gzip, zip and unzip. The first build downloads public release artifacts. A local PHP installation and a Studio checkout are unnecessary.
+
+```sh
+git clone https://github.com/kumwe/studio-playground.git
+cd studio-playground
+npm ci --ignore-scripts
+npm run build
+./node_modules/.bin/playwright install --with-deps chromium
+npm test
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+```
+
+Open [localhost](http://127.0.0.1:8080/). Any static server that serves JavaScript modules and WebAssembly with their usual MIME types can serve `dist/`. Serve only that directory. After source changes, rebuild before testing. The tests also support an installed Chromium through `CHROMIUM_PATH`.
+
+To review a PR before it goes live, download the **studio-playground-pr** artifact with your PR number from the successful [Actions run](https://github.com/kumwe/studio-playground/actions). Extract it, change into the folder containing `index.html` and run `python3 -m http.server 8080 --bind 127.0.0.1`. PR artifacts expire after three days.
+
+## Release policy
+
+| Address    | Selection                                                                                       |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| `/`        | Highest stable version. Before the first stable, use Latest.                                    |
+| `/latest/` | Highest eligible version by SemVer, including betas and release candidates.                     |
+| `/stable/` | Highest stable version. The link appears at the first stable release.                           |
+| `/php/`    | Studio pinned to Producer's verified contract. Matching channels also offer PHP preview inline. |
+
+The build reads published `studio-v*` family releases, excluding drafts, mismatched prerelease labels and the quarantined `0.1.0-rc.1`. The [resolver](release.mjs) verifies the archive, detached checksum, release record, asset manifest, JavaScript identities and matching npm publication. The [sample builder](sample.mjs) checks the tour through each release's parser. It may update locks on unused catalogue entries in this repository's example. A change to a block used by the tour, its theme or pattern requires review. Imported visitor files always go directly to Studio.
+
+The [PHP build](php/build.mjs) checks JoomEngine and Producer against pinned hashes and verifies Producer's copy of the matching Studio resources. The PHP demo remains available even when Latest moves ahead. Update the pair and regenerate the [example](examples/public/) together. The deployed `release.json` records exact versions, provenance, checksums and module paths. See `licenses.txt` and `php/LICENSES.txt` in the build for third-party notices.
+
+## Deploy and recover
+
+1. Under [Settings → Pages](https://github.com/kumwe/studio-playground/settings/pages), select **GitHub Actions** as the source. Use `main` for the first deployment and confirm the project URL works.
+2. To use `studio.kumwe.net`, verify the domain in the organization, then add it under Pages in this repository. Set the DNS CNAME for `studio` to `kumwe.github.io`. Enable **Enforce HTTPS** once the certificate is ready. Follow [GitHub's custom domain instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
+3. Confirm `release.json`, the sample, the PHP preview, the extracted starter and the public example on the deployed origin. All internal URLs work at the domain root and under `/studio-playground/`.
+
+The [workflow](.github/workflows/pages.yml) builds and tests pull requests with read-only access. Only the deployment job can publish. A push to `main` or a manual run on `main` builds and deploys a tested site. The scheduled job checks both release channels at 13 and 43 minutes past each hour. GitHub may delay scheduled jobs. No cross-repository secret, commit to Studio or npm publishing permission is needed.
+
+If either release changes, both channels are rebuilt and checked before a single deployment. If a release is incomplete, a checksum differs, a browser test fails or the poll cannot read a valid deployed record, the previous deployment remains in place. Investigate the failed check before using **Run workflow** on `main`. To recover a regression in the playground itself, revert the offending change through a PR. GitHub can [disable schedules after 60 days of inactivity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Re-enable the workflow and run it once on `main` to catch up.
+
+The playground source is [Apache-2.0](LICENSE). Downloaded components retain their respective licenses.

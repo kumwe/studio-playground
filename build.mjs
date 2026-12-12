@@ -7,6 +7,7 @@ import {
   currentRelease,
   pinnedDistribution,
   producerStudio,
+  sha256,
   sri,
 } from './release.mjs';
 import { createTour } from './sample.mjs';
@@ -139,12 +140,13 @@ function editor(path, d) {
       () => 'const tour=' + d.tour + ';',
     );
   put(path + d.entry, module);
-  put(path + 'editor.js', program);
+  const programPath = 'editor-' + sha256(program).slice(0, 16) + '.js';
+  put(path + programPath, program);
   const tracks = stable
     ? link(base + 'stable/', 'Stable ' + stable.version, path === 'stable/' || !path)
     : '<span>Stable pending</span>';
   const toggle =
-    '<button type="button" id="php-toggle" disabled aria-pressed="false" aria-controls="php-result">Start PHP preview</button>';
+    '<button type="button" id="php-toggle" disabled aria-pressed="false" aria-controls="php-result" title="Download about 19 MB once to render this draft locally">Start PHP preview</button>';
   const labIntro = `<section class="lab" aria-label="Local PHP rendering">
  <div><strong>Producer 0.9.0 · PHP ${php.phpVersion}</strong>
  <p>Preview each edit in this tab. PHP and its data load on demand, about 19 MB before compression. No server receives your draft. ${link('./LICENSES.txt', 'Runtime licenses')}</p></div>
@@ -162,7 +164,7 @@ function editor(path, d) {
  </div>
  ${lab ? labIntro : `<div class="tracks">${tracks}${link(base + 'latest/', 'Latest ' + latest.version, path === 'latest/' || (!path && !stable))}${link('./starter.zip', 'Download starter ↓')}${link(base + 'guides/integrate/', 'Embed Studio →')}</div>`}
  <noscript>Enable JavaScript to edit. The guides and example public page work without it.</noscript>
- <p id="loading">Opening the local editor…</p>
+ <p id="loading">Opening the local editor… If it stays closed, reload the page or ${link(base + 'guides/try/', 'read the walkthrough')}.</p>
  <p id="php-message" role="status"></p>
  <div class="workspace">
  ${compatible ? viewer : ''}
@@ -179,7 +181,7 @@ function editor(path, d) {
       path,
       page,
       `<link rel="modulepreload" href="./${d.entry}" crossorigin="anonymous" integrity="${sri(module)}">
-<script type="module" src="./editor.js" crossorigin="anonymous" integrity="${sri(program)}"></script>`,
+<script type="module" src="./${programPath}" crossorigin="anonymous" integrity="${sri(program)}"></script>`,
       compatible,
     ),
   );
@@ -219,7 +221,7 @@ editor('', active);
 editor('latest/', releases.get(latest.version));
 if (stable) editor('stable/', active);
 editor('php/', releases.get(producerStudio));
-const licenses = [];
+const licenses = ['Kumwe Studio playground\n\n' + read('LICENSE')];
 for (const d of releases.values()) {
   for (const [name, bytes] of d.files)
     if (
