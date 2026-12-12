@@ -1,0 +1,16 @@
+{
+  "name": "kumwe-studio-playground",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "changed": "node changed.mjs"
+  },
+  "devDependencies": {
+    "marked": "18.4.1",
+    "playwright": "1.65.2",
+    "semver": "7.7.4"
+  }
+}
