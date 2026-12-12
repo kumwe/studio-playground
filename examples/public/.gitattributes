@@ -1,0 +1,5 @@
+generate.php text eol=lf
+tour.json -text
+page/index.html text eol=lf
+page/manifest.json text eol=lf
+page/assets/*.min.css -text

@@ -1,0 +1,149 @@
+:root {
+  color: #143e37;
+  background: #faf8ef;
+  font: 1.0625rem/1.55 system-ui, sans-serif;
+}
+
+body {
+  width: min(90%, 66rem);
+  margin: 0 auto;
+}
+
+header,
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+header {
+  padding: 1.2rem 0;
+  border-bottom: 1px solid #c8cfbd;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font: bold 1.6rem/1.1 Georgia, serif;
+  letter-spacing: -0.04em;
+}
+
+header a,
+footer {
+  color: #395a51;
+  font-size: 0.875rem;
+  text-underline-offset: 0.2em;
+}
+
+header a {
+  text-align: right;
+}
+
+.hero {
+  padding: clamp(2rem, 5vw, 4rem) 0;
+  --studio-space: 1.4rem;
+}
+
+.hero h2 {
+  font-size: clamp(3rem, 6vw, 5rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.hero > div {
+  max-width: 30rem;
+}
+
+.hero p {
+  max-width: 44ch;
+  margin: 0;
+}
+
+.hero .label {
+  margin-bottom: 1.2rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #a04127;
+}
+
+.hero a {
+  display: inline-block;
+  padding: 0.7rem 1.25rem;
+  background: #143e37;
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 2rem;
+}
+
+.hero a::after {
+  content: " ↓";
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+a:focus-visible {
+  outline: 3px solid #a04127;
+  outline-offset: 4px;
+}
+
+img {
+  width: 45%;
+  height: auto;
+  border-radius: 48% 48% 0.4rem 0.4rem;
+}
+
+#route {
+  border-block: 1px solid #c8cfbd;
+  padding: 1.6rem 0;
+}
+
+#route h2 {
+  font-size: 2.2rem;
+}
+
+ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin: 1.5rem 0 0;
+  padding-left: 1.6rem;
+  font-size: 0.95rem;
+  list-style-type: decimal-leading-zero;
+}
+
+li::marker {
+  color: #a04127;
+  font-weight: 700;
+}
+
+li strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+footer {
+  padding: 1.5rem 0;
+}
+
+@media (max-width: 48rem) {
+  .hero {
+    flex-direction: column;
+    align-items: start;
+    gap: 2rem;
+  }
+
+  img {
+    width: min(100%, 30rem);
+    align-self: center;
+  }
+
+  ol {
+    grid-template-columns: 1fr;
+  }
+}

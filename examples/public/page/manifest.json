@@ -1,0 +1,13 @@
+{
+    "htmlSha256": "51e8b294046df00f456ea80be7f382b457cdd2fa7c0168199bf5f1541e8ad349",
+    "publicStyleAsset": {
+        "path": "assets/studio-public-8d4d00dfa489396d.min.css",
+        "role": "public-style",
+        "mediaType": "text/css",
+        "bytes": 6320,
+        "budgetBytes": 262144,
+        "contentHash": "8d4d00dfa489396dc0a4207b3d1efa207d7658e325c9db4bba2e74b91a607649",
+        "integrity": "sha256-jU0A36SJOW3ApCB7PR76IH12WOMlydtLui50uRpgdkk=",
+        "minified": true
+    }
+}
