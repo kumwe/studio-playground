@@ -16,11 +16,28 @@ function node(tag, className, text) {
   return result;
 }
 
+// datetime-local accepts wall time only. Keep local samples as authored and
+// display RFC 3339 instants in the visitor's time zone.
+function localDateTime(value) {
+  if (!/(?:Z|[+-]\d\d:\d\d)$/i.test(value)) return value;
+  const instant = new Date(value);
+  if (Number.isNaN(instant.getTime())) return '';
+  return new Date(instant.getTime() - instant.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, -1);
+}
+
 function makeControl(field) {
   if (field.cardinality !== 'one' || field.constraints?.validator) return;
   const { authoring, constraints } = field;
   let control;
-  if (field.kind === 'enum' && field.enumValues?.length) {
+  if (field.kind === 'boolean' && field.required) {
+    // Requiring a checkbox would refuse an explicit "No".
+    control = node('select');
+    control.add(new Option('Choose an option', ''));
+    control.add(new Option('Yes', 'true'));
+    control.add(new Option('No', 'false'));
+  } else if (field.kind === 'enum' && field.enumValues?.length) {
     control = node('select');
     control.add(new Option('Choose an option', ''));
     for (const item of field.enumValues) {
@@ -35,6 +52,7 @@ function makeControl(field) {
       field.semanticRole === 'workshop.local/email' && field.kind === 'string'
         ? 'email'
         : inputTypes.get(field.kind);
+    if (field.kind === 'date-time') control.step = 'any';
     if (field.kind === 'integer') {
       control.step = '1';
       control.min = constraints?.minimum ?? String(Number.MIN_SAFE_INTEGER);
@@ -77,7 +95,8 @@ export function mountForm(element, project) {
   form.setAttribute('aria-label', 'Workshop registration');
   const grid = node('div', 'workshop-grid');
   const controls = new Map();
-  const unsupported = [];
+  const omitted = [];
+  const blocked = [];
   const fields = model.fields
     .filter(
       (field) => !pageCopy.has(field.id) && !field.authoring?.hidden && !field.authoring?.readOnly,
@@ -87,14 +106,15 @@ export function mountForm(element, project) {
     const control = makeControl(field);
     const caption = field.label.defaultMessage || field.id;
     if (!control) {
-      unsupported.push(caption);
+      if (field.required) blocked.push(caption);
+      else omitted.push(caption);
       continue;
     }
     controls.set(field, control);
     const label = node('label', 'workshop-field');
     if (field.authoring?.width === 'half') label.classList.add('workshop-half');
     label.append(node('span', '', caption + (field.required ? ' *' : '')), control);
-    if (field.kind === 'boolean') label.classList.add('workshop-toggle');
+    if (control.type === 'checkbox') label.classList.add('workshop-toggle');
     grid.append(label);
   }
 
@@ -117,12 +137,18 @@ export function mountForm(element, project) {
     actions,
     feedback,
   );
-  if (unsupported.length) {
+  if (omitted.length) {
+    form.append(
+      node('p', 'workshop-note', 'Optional fields omitted from this demo — ' + omitted.join(', ')),
+    );
+  }
+  if (blocked.length) {
     form.append(
       node(
         'p',
         'workshop-note',
-        'This demo cannot validate these fields yet — ' + unsupported.join(', '),
+        'Check unavailable. This demo cannot validate these required fields — ' +
+          blocked.join(', '),
       ),
     );
     check.disabled = true;
@@ -141,7 +167,11 @@ export function mountForm(element, project) {
     clearFeedback();
     for (const [field, control] of controls) {
       const value = entry.values[field.id];
-      if (field.kind === 'boolean') control.checked = value === true;
+      if (control.type === 'checkbox') control.checked = value === true;
+      else if (field.kind === 'boolean')
+        control.value = typeof value === 'boolean' ? String(value) : '';
+      else if (field.kind === 'date-time' && typeof value === 'string')
+        control.value = localDateTime(value);
       else
         control.value = typeof value === 'string' || typeof value === 'number' ? String(value) : '';
     }

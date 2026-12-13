@@ -10,7 +10,15 @@ This example pairs [Studio 0.1.0-beta.14](https://github.com/kumwe/studio/blob/8
 
 Open the [homepage](https://studio.kumwe.net/?demo=home) or the [workshop](https://studio.kumwe.net/?demo=contact). This playground adds examples, a theme and an illustration provider to the released editor. The plain mount below starts blank.
 
-The [demo definitions](https://github.com/kumwe/studio-playground/tree/main/examples/demos) produce normal Model, Blueprint and Entry snapshots. Use **Project files → Download project JSON** to inspect one. The [media provider](https://github.com/kumwe/studio-playground/blob/main/public/controls.js) exposes a fixed catalogue, while the [host form](https://github.com/kumwe/studio-playground/blob/main/public/form.js) derives controls from visible Model fields. A real registration service must validate and authorize the submitted data itself. The demo only checks local sample data.
+For a working example without a bundler, extract [the starter](https://studio.kumwe.net/starter.zip) and serve it over HTTP. Its `editor.js` calls `element.importProjectJson` after mounting so the Windhoek walking tour opens immediately. Import the included `tour.json` to restore the original project.
+
+The [demo definitions](https://github.com/kumwe/studio-playground/tree/main/examples/demos) produce normal Model, Blueprint and Entry snapshots. Use **Project files → Download project JSON** to inspect one. The [media provider](https://github.com/kumwe/studio-playground/blob/main/public/controls.js) exposes a fixed catalogue. To reuse the images in another host, resolve their asset IDs in that host's media provider and renderer. Project files carry references. The host supplies the image bytes.
+
+### How the workshop works
+
+Studio 0.1.0-beta.14 has no general registration form block. The [playground host](https://github.com/kumwe/studio-playground/blob/main/public/editor.js) shows **Try form** when it recognises the Model's `workshop.local/title` or `workshop.local/email` role, even after import. The [form renderer](https://github.com/kumwe/studio-playground/blob/main/public/form.js) uses `title`, `venue` and `action` as page copy. Other visible, editable fields supply controls in authoring order.
+
+Try adding a text field in **Model** and entering a fictional value in **Content**. In **Try form**, choose **Use sample details**. Visitor changes stay in the form and never overwrite the Entry. The demo lists unsupported optional fields and blocks validation if it cannot check a required field. A real registration service must authorize and validate submissions on the server.
 
 ## Open a local editor
 

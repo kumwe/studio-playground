@@ -31,6 +31,11 @@ const rendering = {
               ref.accessibility?.mode === 'decorative'
                 ? ''
                 : (ref.accessibility?.altText ?? media[ref.assetId].altText),
+            caption:
+              ref.accessibility?.mode === 'informative' &&
+              typeof ref.accessibility.caption === 'string'
+                ? ref.accessibility.caption
+                : undefined,
           }
         : { src: '', altText: '' },
   },
@@ -88,12 +93,48 @@ const drafts = new Map();
 let current;
 let opening = false;
 let session;
+function updateGallery(id) {
+  const gallery = document.querySelector('.examples');
+  for (const a of gallery.querySelectorAll('[data-demo]')) {
+    if (a.dataset.demo === id) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  const active = gallery.querySelector('[aria-current]');
+  if (gallery.scrollWidth > gallery.clientWidth) {
+    // Reveal a deep link in the mobile strip without scrolling the editor vertically.
+    const card = active.getBoundingClientRect();
+    const strip = gallery.getBoundingClientRect();
+    gallery.scrollLeft += card.left - strip.left + (card.width - strip.width) / 2;
+  }
+
+  // Only carry public build metadata and a known example into the issue draft.
+  const issue = new URL('https://github.com/kumwe/studio-playground/issues/new');
+  const demo = 'https://studio.kumwe.net/' + site.path + '?demo=' + id;
+  issue.searchParams.set('title', active.querySelector('strong').textContent + ' — ');
+  issue.searchParams.set(
+    'body',
+    [
+      'Studio ' + site.version + ' · ' + demo,
+      'Please leave out private projects and personal information.',
+      '',
+      'What were you trying to do?',
+      '',
+      'What steps can we use to reproduce it?',
+      '',
+      'What happened, and what did you expect?',
+      '',
+      'Which browser and device did you use?',
+    ].join('\n'),
+  );
+  find('report').href = issue.href;
+}
 function closeForm() {
   find('form-view').hidden = true;
   find('form-view').replaceChildren();
   find('visitor-form').setAttribute('aria-expanded', 'false');
   find('visitor-form').textContent = 'Try form';
   document.querySelector('.workspace').hidden = false;
+  if (find('php-toggle')) find('php-toggle').hidden = false;
 }
 function track() {
   if (opening || !current) return;
@@ -101,6 +142,11 @@ function track() {
   const draft = drafts.get(current);
   draft.json = json;
   draft.dirty = draft.original !== json;
+  find('visitor-form').hidden = !editor.project.state.model.fields.some(
+    (field) =>
+      field.semanticRole === 'workshop.local/title' ||
+      field.semanticRole === 'workshop.local/email',
+  );
   document
     .querySelector('[data-demo="' + current + '"]')
     .toggleAttribute('data-changed', draft.dirty);
@@ -153,11 +199,7 @@ async function show(id, reset = false) {
       drafts.set(id, { original, json: original, dirty: false });
     }
     current = id;
-    for (const a of document.querySelectorAll('[data-demo]')) {
-      if (a.dataset.demo === id) a.setAttribute('aria-current', 'page');
-      else a.removeAttribute('aria-current');
-    }
-    find('visitor-form').hidden = id !== 'contact';
+    updateGallery(id);
     find('sample').textContent = id === 'tour' ? 'Restore tour' : 'Reset demo';
     find('feedback').textContent = hints[id];
     find('loading').hidden = true;
@@ -179,6 +221,9 @@ find('project').addEventListener('toggle', () => {
 find('files').addEventListener('click', () => {
   const visible = editor.toggleAttribute('project-files');
   find('files').setAttribute('aria-expanded', String(visible));
+  find('feedback').textContent = visible
+    ? 'Import replaces the current draft. Download a copy first to keep your edits.'
+    : hints[current];
   closeForm();
 });
 find('visitor-form').addEventListener('click', () => {
@@ -186,6 +231,9 @@ find('visitor-form').addEventListener('click', () => {
     closeForm();
     return;
   }
+  const php = find('php-toggle');
+  if (php?.getAttribute('aria-pressed') === 'true') php.click();
+  if (php) php.hidden = true;
   mountForm(find('form-view'), editor.project);
   find('form-view').hidden = false;
   document.querySelector('.workspace').hidden = true;

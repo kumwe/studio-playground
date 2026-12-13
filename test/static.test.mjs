@@ -54,6 +54,13 @@ for (const [base, width] of [
     const { guides, version } = await (await get('guides.json')).json();
     assert.equal(version, (await (await get('release.json')).json()).version);
     const agentGuide = await (await get('agents.md')).text();
+    assert.ok(agentGuide.includes('](https://studio.kumwe.net/)'));
+    const inventory = href('demos.json');
+    const { examples } = await (await get('demos.json')).json();
+    assert.deepEqual(
+      examples.map((demo) => new URL(demo.href, inventory).href),
+      ['home', 'contact', 'studio', 'tour', 'blank'].map((id) => href('?demo=' + id)),
+    );
     const tour = await (await get('tour.json')).json();
     assert.ok((await (await get('licenses.txt')).text()).includes('Studio ' + version));
     for (const slug of ['try', 'integrate', 'publish', 'live-draft']) {

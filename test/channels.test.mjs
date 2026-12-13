@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -75,8 +75,18 @@ test('release channels and their extracted starters run the advertised Studio bu
     t.after(starter.close);
     await page.goto(starter.url);
     assert.equal(await page.title(), 'Kumwe Studio ' + version);
-    await editor.getByLabel('Import project JSON').setInputFiles(join(root, 'tour.json'));
     await checkPage(entry, true);
+    const sample = readFileSync(join(root, 'tour.json'), 'utf8');
+    assert.equal(await editor.evaluate((element) => element.exportProjectJson()), sample);
+    await editor.getByRole('tab', { name: 'Content', exact: true }).click();
+    const title = editor.getByRole('textbox', { name: 'Tour title', exact: true });
+    await title.fill('Windhoek by night');
+    await title.press('Tab');
+    await editor.getByRole('tab', { name: 'Blueprint', exact: true }).click();
+    await editor.locator('.local-canvas-host h2', { hasText: 'Windhoek by night' }).waitFor();
+    await editor.getByLabel('Import project JSON').setInputFiles(join(root, 'tour.json'));
+    await heading.waitFor();
+    assert.equal(await editor.evaluate((element) => element.exportProjectJson()), sample);
     await page.goto(url);
   }
   assert.deepEqual(errors, []);

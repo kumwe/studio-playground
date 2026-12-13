@@ -8,7 +8,10 @@ test('workshop host derives the form from Studio and keeps visitor input out of 
   t.after(close);
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   t.after(() => browser.close());
-  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 960 },
+    timezoneId: 'Africa/Windhoek',
+  });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   const requests = [];
@@ -54,6 +57,56 @@ test('workshop host derives the form from Studio and keeps visitor input out of 
   assert.match(await status.textContent(), /check passed/);
   assert.equal(await email.inputValue(), '');
   assert.equal(await snapshot(), draft);
+
+  // Supply typed Entry values, including an explicit false and an instant.
+  async function showExtendedWorkshop(required) {
+    await page.locator('#visitor-form').click();
+    await editor.evaluate(
+      async (runtime, { draft, required }) => {
+        const project = JSON.parse(draft);
+        const { model, entry } = project.state;
+        function add(id, label, kind, required) {
+          model.fields.push({
+            id,
+            kind,
+            required,
+            cardinality: 'one',
+            localized: false,
+            label: { key: 'workshop.local/' + id, defaultMessage: label },
+          });
+        }
+        add('laptop', 'Bringing a laptop?', 'boolean', true);
+        add('arrival', 'Arrival time', 'date-time', false);
+        add('distance', 'Travel distance', 'decimal', required);
+        entry.values.laptop = false;
+        entry.values.arrival = '2026-12-13T10:00:30Z';
+        runtime.importProjectJson(project);
+        await runtime.updateComplete;
+        await runtime.contextualElement.updateComplete;
+        await runtime.contextualElement.authoringReady;
+      },
+      { draft, required },
+    );
+    await page.locator('#visitor-form').click();
+  }
+
+  await showExtendedWorkshop(false);
+  assert.match(await form.innerText(), /Optional fields omitted.*Travel distance/);
+  assert.ok(await check.isEnabled());
+  await form.getByRole('button', { name: 'Use sample details' }).click();
+  const laptop = form.getByLabel('Bringing a laptop?');
+  assert.equal(await laptop.inputValue(), 'false');
+  assert.equal(await form.getByLabel('Arrival time').inputValue(), '2026-12-13T12:00:30');
+  await laptop.selectOption('');
+  await check.click();
+  assert.match(await status.textContent(), /Bringing a laptop/);
+  await laptop.selectOption('false');
+  await check.click();
+  assert.match(await status.textContent(), /check passed/);
+  await showExtendedWorkshop(true);
+  assert.match(await form.innerText(), /cannot validate these required fields.*Travel distance/);
+  assert.ok(await check.isDisabled());
+
   assert.ok(
     requests.every(
       ([method, address]) =>

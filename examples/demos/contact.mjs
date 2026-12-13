@@ -22,7 +22,11 @@ export function contact(template) {
   return project(template, {
     name: 'Studio workshop',
     fields: {
-      title: ['Workshop title', 'Build your first Kumwe page'],
+      title: [
+        'Workshop title',
+        'Build your first Kumwe page',
+        { semanticRole: 'workshop.local/title' },
+      ],
       venue: ['Session details', 'Windhoek · 60 minutes · Hands-on workshop'],
       action: ['Button text', 'Check my registration'],
       'full-name': [
