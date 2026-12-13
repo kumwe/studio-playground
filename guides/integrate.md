@@ -6,6 +6,12 @@ Start with a blank editor. Add your host when authors need to reopen a record, u
 
 This example pairs [Studio 0.1.0-beta.14](https://github.com/kumwe/studio/blob/83fac0b49c7cf91b8becbed507ded288c034b5b4/studio-release.json) with [Producer 0.9.0](https://github.com/kumwe/producer/blob/c304b2befbb2c694a00b6fdab8a0cb36aa724ed1/README.md). Keep Studio packages on the same exact release. Check [qualification status](https://github.com/kumwe/studio/blob/main/docs/roadmap/STATUS.md) before deployment.
 
+## Explore the live host
+
+Open the [homepage](https://studio.kumwe.net/?demo=home) or the [workshop](https://studio.kumwe.net/?demo=contact). This playground adds examples, a theme and an illustration provider to the released editor. The plain mount below starts blank.
+
+The [demo definitions](https://github.com/kumwe/studio-playground/tree/main/examples/demos) produce normal Model, Blueprint and Entry snapshots. Use **Project files → Download project JSON** to inspect one. The [media provider](https://github.com/kumwe/studio-playground/blob/main/public/controls.js) exposes a fixed catalogue, while the [host form](https://github.com/kumwe/studio-playground/blob/main/public/form.js) derives controls from visible Model fields. A real registration service must validate and authorize the submitted data itself. The demo only checks local sample data.
+
 ## Open a local editor
 
 In an existing browser project with an ES module bundler and Node 24 on the build machine, install the editor.

@@ -13,7 +13,7 @@ Select **Start PHP preview** directly in a compatible editor. The separate **PHP
 always offers a matching editor and Producer. Each page opens its own draft, so download
 your project before switching and use **Import project JSON** to reopen a compatible project.
 
-1. In the walking tour, choose **Start PHP preview**. Wait for **Current draft** and the heading
+1. Open the [walking tour](https://studio.kumwe.net/php/?demo=tour) and choose **Start PHP preview**. Wait for **Current draft** and the heading
    **Explore Windhoek on foot**.
 2. In **Content**, change **Tour title** to **Ontdek Windhoek te voet** and press Tab. Both the PHP
    preview and the **Blueprint** canvas follow the accepted change automatically. In beta.14 this
@@ -35,7 +35,7 @@ project bytes still match. Stopping terminates the worker. A failed render or a 
 leaves the local editor available.
 
 The worker validates a canonical project and resolves static values and direct Entry fields.
-Missing data, private queries and transforms can produce a fallback or an unavailable value.
+The host resolves the bundled illustrations by ID. Missing data, private queries and transforms can produce a fallback or an unavailable value.
 The sandboxed frame displays HTML and CSS with interaction disabled. The separate **Public example**
 shows a fixed tour with its own theme and itinerary. Editing your draft cannot change that page.
 

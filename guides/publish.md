@@ -4,7 +4,7 @@
 
 [Kumwe Producer](https://github.com/kumwe/producer/blob/c304b2befbb2c694a00b6fdab8a0cb36aa724ed1/README.md) validates Studio documents and renders HTML, CSS and a list of requested enhancements. Your application decides who can publish, which revisions to serve and how to deliver the page. The playground has no publish action.
 
-Choose **Download project JSON** before leaving the editor to keep your work. **Download save-intent JSON** describes one requested save and cannot reopen the project. Neither download changes a public page.
+Choose **Project files → Download project JSON** before leaving the editor to keep your work. **Download save-intent JSON** describes one requested save and cannot reopen the project. Neither download changes a public page.
 
 ## Which page am I looking at?
 
@@ -20,7 +20,7 @@ In [Kumwe App](https://github.com/kumwe/app/blob/94c80023cf4f4309ed41e3b8def4517
 
 ## Try Producer in your browser
 
-1. Use the walking tour in a compatible editor. If **Start PHP preview** is unavailable on your release, open **PHP demo**. It has its own editor and accepts compatible files via **Import project JSON**.
+1. Use the [walking tour](https://studio.kumwe.net/php/?demo=tour) in a compatible editor. If **Start PHP preview** is unavailable on your release, open **PHP demo**. It has its own editor and accepts compatible files via **Import project JSON**.
 2. Choose **Start PHP preview**. The first run loads PHP 8.4 and Producer 0.9.0, about 19 MB before compression. The demo uses [JoomEngine PHP-WASM](https://github.com/joomengine/php-wasm-int64/tree/v0.0.4) and Studio 0.1.0-beta.14. Your draft stays in the browser.
 3. In the walking tour, open **Content**, change **Tour title** and press Tab. Look for **Current draft** and the new heading. Open **HTML, CSS and requested enhancements** to inspect the output. The preview updates automatically each time Studio accepts a change.
 4. Choose **Stop PHP preview** to clear the result. You can keep editing. Download the project again to retain any changes.

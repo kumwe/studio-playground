@@ -1,5 +1,5 @@
 // The editor and its local canvas stay usable even if the PHP runtime fails to start.
-export function enablePreview(editor) {
+export function enablePreview(editor, theme) {
   const button = document.getElementById('php-toggle');
   const status = document.getElementById('php-status');
   const panel = document.getElementById('php-result');
@@ -63,7 +63,7 @@ export function enablePreview(editor) {
     });
   }
 
-  function accept({ data }) {
+  async function accept({ data }) {
     if (!worker || !active || data.id !== active.id) return;
     clearTimeout(timer);
     const attempt = active;
@@ -82,14 +82,29 @@ export function enablePreview(editor) {
         return;
       }
       // Display only the fixed Producer's typed response. No script or network in this opaque frame.
-      const css = encodeURIComponent(data.css);
+      let html = data.html;
+      let brand = theme;
+      // Allow only bundled local media. Never resolve a URL supplied by an imported project.
+      if (html.includes('src="/brand/')) {
+        const { default: pictures } = await import('./illustrations.js');
+        if (!worker || attempt.id !== generation) return;
+        html = html.replace(
+          /(<img (?:data-studio-part="media" )?)src="(\/brand\/[a-z0-9-]+\.webp)"/gu,
+          (_, tag, path) =>
+            Object.hasOwn(pictures, path) ? tag + 'src="' + pictures[path] + '"' : tag,
+        );
+        brand = brand.replace(/url\((\/brand\/[a-z0-9-]+\.svg)\)/gu, (_, path) =>
+          Object.hasOwn(pictures, path) ? 'url(' + pictures[path] + ')' : 'none',
+        );
+      }
+      const css = encodeURIComponent(data.css + '\nbody {margin:0;background:#020713}\n' + brand);
       const documentText =
         '<!doctype html><html lang="en"><meta charset="utf-8">' +
-        '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src data:; base-uri &#39;none&#39;; form-action &#39;none&#39;">' +
+        '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src data:; img-src data:; base-uri &#39;none&#39;; form-action &#39;none&#39;">' +
         '<link rel="stylesheet" href="data:text/css;charset=utf-8,' +
         css +
-        '"><title>Local draft</title><main inert>' +
-        data.html +
+        '"><title>Local draft</title><main class="canvas-page" inert>' +
+        html +
         '</main></html>';
       url = URL.createObjectURL(new Blob([documentText], { type: 'text/html;charset=utf-8' }));
       frame.src = url;
@@ -102,7 +117,7 @@ export function enablePreview(editor) {
         (data.enhancements.join(', ') || 'none');
       status.textContent = 'Current draft · Rendered locally with PHP';
     } catch {
-      fail();
+      if (attempt.id === generation) fail();
     }
   }
 

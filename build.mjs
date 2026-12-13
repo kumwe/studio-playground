@@ -11,6 +11,10 @@ import {
   sri,
 } from './release.mjs';
 import { createTour } from './sample.mjs';
+import { buildBrand, media, websiteRevision } from './brand.mjs';
+import { home } from './examples/demos/home.mjs';
+import { studio } from './examples/demos/studio.mjs';
+import { contact } from './examples/demos/contact.mjs';
 import { buildPhp } from './php/build.mjs';
 
 const root = import.meta.dirname;
@@ -32,6 +36,11 @@ const active = releases.get(primary.version);
 const sourceTour = read('examples/public/tour.json');
 for (const distribution of releases.values()) {
   distribution.tour = await createTour(distribution, sourceTour);
+  distribution.samples = { tour: JSON.parse(distribution.tour) };
+  for (const [name, build] of Object.entries({ home, contact, studio })) {
+    const source = build(JSON.parse(sourceTour));
+    distribution.samples[name] = JSON.parse(await createTour(distribution, JSON.stringify(source)));
+  }
 }
 if (releases.get(producerStudio).tour !== sourceTour) {
   throw new Error('Rebuild the public example with the pinned Studio and Producer versions.');
@@ -50,16 +59,60 @@ const pages = guides.map(([slug, title]) => ({
 }));
 const link = (href, text, selected = false) =>
   `<a href="${href}"${selected ? ' aria-current="page"' : ''}>${text}</a>`;
-const icon =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#15362f"/><path fill="#f6c767" d="M7 6h5v9l8-9h6l-9 10 10 10h-7l-8-9v9H7z"/></svg>';
+const demos = [
+  ['home', 'Kumwe home', 'Content & layout', 'home-connected-design'],
+  ['contact', 'Workshop', 'Registration form', 'clients-contract-first-hero'],
+  ['studio', 'Studio page', 'Feature story', 'studio-contextual-authoring-hero'],
+  ['tour', 'Windhoek tour', 'First steps', 'platform-working-system-cta'],
+  ['blank', 'Start blank', 'New project', null],
+];
 rmSync(dist, { recursive: true, force: true });
 put('.nojekyll', '');
-put('icon.svg', icon);
+const brandNotices = buildBrand(dist);
+put('form.css', read('public/form.css'));
+const theme = read('public/canvas.css');
+const ui = read('public/workspace.css');
+const mediaFiles = Object.values(media).map(({ src }) => src);
+const icons = ['core', 'studio', 'extension', 'clients'].map(
+  (id) => 'brand/product-' + id + '.svg',
+);
+const inlineMedia = Object.fromEntries(
+  [...mediaFiles, ...icons].map((src) => [
+    '/' + src,
+    'data:' +
+      (src.endsWith('.svg') ? 'image/svg+xml' : 'image/webp') +
+      ';base64,' +
+      readFileSync(join(dist, src)).toString('base64'),
+  ]),
+);
+// Only the optional PHP viewer needs embedded images for its network-free document.
+put('php/illustrations.js', 'export default ' + JSON.stringify(inlineMedia) + ';\n');
+put(
+  'demos.json',
+  json({
+    websiteRevision,
+    examples: demos.map(([id, title, description, art]) => ({
+      id,
+      title,
+      description,
+      href: '?demo=' + id,
+      art: art ? media[art].src : null,
+    })),
+  }),
+);
 put('site.css', read('public/site.css'));
 put('tour.json', active.tour);
 cpSync(join(root, 'examples/public/page'), join(dist, 'example'), { recursive: true });
 const php = await buildPhp(join(dist, 'php'), releases.get(producerStudio));
 put('php/preview.js', read('public/preview.js'));
+function clientModule(file) {
+  const code = read('public/' + file + '.js');
+  const name = file + '-' + sha256(code).slice(0, 16) + '.js';
+  put(name, code);
+  return name;
+}
+const formModule = clientModule('form');
+const controlModule = clientModule('controls');
 
 function shell(title, base, current, body, extra = '', lab = false) {
   const policy = [
@@ -80,23 +133,23 @@ function shell(title, base, current, body, extra = '', lab = false) {
   ].join('; ');
   const nav = [['', 'Editor'], ['php/', 'PHP demo'], ...pages.map((p) => [p.page, p.title])];
   return `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${policy}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · Kumwe Studio</title>
 <meta name="description" content="Build a page in Kumwe Studio, run PHP Producer in your browser and integrate the editor into your own application.">
-<link rel="icon" type="image/svg+xml" href="${base}icon.svg">
+<link rel="icon" type="image/svg+xml" href="${base}brand/favicon.svg">
 <link rel="stylesheet" href="${base}site.css">
 ${extra}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap top-inner">
-<a class="brand" href="${base}"><img width="30" height="30" src="${base}icon.svg" alt="">Kumwe <span>Studio</span></a>
+<a class="brand" href="${base}"><img width="108" height="42" src="${base}brand/kumwe-wordmark-255x100.png" alt="Kumwe"><span>Studio</span></a>
 <nav aria-label="Playground">${nav.map(([path, label]) => link(base + path, label, path === current || (!path && ['latest/', 'stable/'].includes(current)))).join('')}</nav>
-</div></header>
+<a class="main-site" href="https://www.kumwe.net/">Kumwe.net ↗</a></div></header>
 <main id="main" class="wrap">${body}</main>
 <footer class="wrap"><strong>Kumwe Studio</strong> ${link(base + 'example/', 'Example public page')} ${link(base + 'agents.md', 'Agent guide')} ${link(base + 'release.json', 'Release data')} ${link(base + 'licenses.txt', 'Licenses')} ${link('https://github.com/kumwe/studio-playground', 'Source')}</footer>
 </body></html>\n`;
@@ -133,12 +186,14 @@ function editor(path, d) {
   const compatible = d.version === producerStudio;
   const module = d.files.get(d.entry);
   const program = read('public/editor.js')
-    .replace("'./studio.js'", JSON.stringify('./' + d.entry))
-    .replace("'./preview.js'", JSON.stringify(base + 'php/preview.js'))
+    .replace("'./form.js'", JSON.stringify(base + formModule))
+    .replace("'./controls.js'", JSON.stringify(base + controlModule))
     .replace(
-      /import\s*\{\s*tour\s*\}\s*from\s*['"]\.\/tour\.js['"];?/u,
-      () => 'const tour=' + d.tour + ';',
-    );
+      '/* playground-data */',
+      () => 'const site=' + JSON.stringify({ samples: d.samples, media, theme, ui, base }) + ';',
+    )
+    .replace("'./studio.js'", JSON.stringify('./' + d.entry))
+    .replace("'./preview.js'", JSON.stringify(base + 'php/preview.js'));
   put(path + d.entry, module);
   const programPath = 'editor-' + sha256(program).slice(0, 16) + '.js';
   put(path + programPath, program);
@@ -150,19 +205,40 @@ function editor(path, d) {
   const labIntro = `<section class="lab" aria-label="Local PHP rendering">
  <div><strong>Producer 0.9.0 · PHP ${php.phpVersion}</strong>
  <p>Preview each edit in this tab. PHP and its data load on demand, about 19 MB before compression. No server receives your draft. ${link('./LICENSES.txt', 'Runtime licenses')}</p></div>
- ${toggle}</section>`;
+ </section>`;
   const viewer = `<section id="php-result" aria-label="PHP output" tabindex="-1" hidden>
  <div class="preview-tools"><p id="php-status" role="status"></p>${link('#editor', 'Back to editor')}</div>
  <iframe sandbox="" title="PHP draft without scripts" id="php-page" tabindex="-1" hidden></iframe>
  <details><summary>HTML, CSS and requested enhancements</summary><pre id="markup"></pre></details>
  </section>`;
-  const page = `<div class="toolbar">
- <div><div class="overline">${lab ? 'Browser PHP' : 'Playground'} <span class="version">${d.version}</span> <span id="catalogue"></span></div>
- <h1>${lab ? 'Preview a draft with PHP' : 'Build a page in Studio'}</h1>
- <p id="feedback" role="status">Open <strong>Content</strong>, edit <strong>Tour title</strong> and press Tab. Check the heading in <strong>Blueprint</strong>.</p></div>
- <div class="actions">${compatible && !lab ? toggle : ''}<button type="button" id="sample">Restore tour</button><button type="button" id="blank" class="primary">Start blank</button></div>
+  const gallery = demos
+    .map(
+      ([
+        id,
+        name,
+        detail,
+        image,
+      ]) => `<a href="?demo=${id}" data-demo="${id}" ${id === 'blank' ? 'id="blank"' : ''}>
+    ${image ? '<img src="' + base + media[image].src + '" width="96" height="72" alt="">' : '<span class="plus" aria-hidden="true">+</span>'}
+    <span><strong>${name}</strong><small>${detail}</small></span></a>`,
+    )
+    .join('');
+  const page = `<div class="browse">
+  <h1>${lab ? 'PHP demo' : 'Page playground'}</h1><span class="version">${d.version}</span>
+  <span id="catalogue"></span>
+  <div class="tracks">${lab ? link('./LICENSES.txt', 'Runtime licenses') : tracks + link(base + 'latest/', 'Latest ' + latest.version, path === 'latest/' || (!path && !stable)) + link('./starter.zip', 'Download starter ↓')}</div>
  </div>
- ${lab ? labIntro : `<div class="tracks">${tracks}${link(base + 'latest/', 'Latest ' + latest.version, path === 'latest/' || (!path && !stable))}${link('./starter.zip', 'Download starter ↓')}${link(base + 'guides/integrate/', 'Embed Studio →')}</div>`}
+ <nav class="examples" aria-label="Example projects">${gallery}</nav>
+ ${lab ? labIntro : ''}
+ <div class="toolbar">
+ <p id="feedback" role="status">Choose an example to edit.</p>
+ <div class="actions">
+ <button id="visitor-form" type="button" aria-controls="form-view" aria-expanded="false" class="primary" hidden>Try form</button>
+ <button id="files" type="button" aria-expanded="false">Project files</button>
+ <button id="sample" type="button">Reset demo</button>
+ ${compatible ? toggle : ''}
+ </div></div>
+ <section id="form-view" hidden></section>
  <noscript>Enable JavaScript to edit. The guides and example public page work without it.</noscript>
  <p id="loading">Opening the local editor… If it stays closed, reload the page or ${link(base + 'guides/try/', 'read the walkthrough')}.</p>
  <p id="php-message" role="status"></p>
@@ -172,7 +248,7 @@ function editor(path, d) {
  </div>
  ${compatible ? '<a class="return" href="#php-result" hidden>Jump to PHP preview</a>' : ''}
  <details id="project"><summary>Inspect the current Model, Blueprint and Entry</summary><pre id="snapshot"></pre></details>
- <p class="more">This is a local draft. Download project JSON to keep it before changing pages. ${link('https://github.com/kumwe/studio/releases/tag/studio-v' + d.version, 'Studio ' + d.version + ' release notes')}</p>`;
+ <p class="more">Projects stay in this tab. Choose Project files → Download project JSON to keep a copy. ${link('https://github.com/kumwe/studio/releases/tag/studio-v' + d.version, 'Studio ' + d.version + ' release notes')}</p>`;
   put(
     path + 'index.html',
     shell(
@@ -180,7 +256,8 @@ function editor(path, d) {
       base,
       path,
       page,
-      `<link rel="modulepreload" href="./${d.entry}" crossorigin="anonymous" integrity="${sri(module)}">
+      `<link rel="stylesheet" href="${base}form.css">
+<link rel="modulepreload" href="./${d.entry}" crossorigin="anonymous" integrity="${sri(module)}">
 <script type="module" src="./${programPath}" crossorigin="anonymous" integrity="${sri(program)}"></script>`,
       compatible,
     ),
@@ -221,7 +298,7 @@ editor('', active);
 editor('latest/', releases.get(latest.version));
 if (stable) editor('stable/', active);
 editor('php/', releases.get(producerStudio));
-const licenses = ['Kumwe Studio playground\n\n' + read('LICENSE')];
+const licenses = [brandNotices, 'Kumwe Studio playground\n\n' + read('LICENSE')];
 for (const d of releases.values()) {
   for (const [name, bytes] of d.files)
     if (
@@ -273,7 +350,7 @@ put(
   'agents.md',
   `# Integrate Kumwe Studio
 
-This site uses Studio ${active.version} and wire protocol ${active.protocol}. Read [release.json](release.json) for exact hashes and channel versions. The PHP demo is independently pinned to Studio ${producerStudio} and Producer 0.9.0.
+Open [studio.kumwe.net](https://studio.kumwe.net/). Read [demos.json](demos.json) for examples. This site uses Studio ${active.version} and wire protocol ${active.protocol}. Read [release.json](release.json) for exact hashes and channel versions. The PHP demo is independently pinned to Studio ${producerStudio} and Producer 0.9.0.
 
 ${pages.map((p) => '- [' + p.title + '](' + p.markdown + ')').join('\n')}
 
