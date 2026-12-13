@@ -1,5 +1,7 @@
 # Try the page builder
 
+[Open Kumwe Studio](https://studio.kumwe.net/) · [Integration guide](https://studio.kumwe.net/guides/integrate/) · [Agent guide](https://studio.kumwe.net/agents.md)
+
 Give the sample walking tour a new title, check it on a phone-sized canvas, then reopen your work.
 Your draft lives in this tab. Choose **Download project JSON** before you reload, leave the playground or start over.
 

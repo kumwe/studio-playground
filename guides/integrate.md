@@ -1,5 +1,7 @@
 # Embed Studio in your application
 
+[Open Kumwe Studio](https://studio.kumwe.net/) · [Integration guide](https://studio.kumwe.net/guides/integrate/) · [Agent guide](https://studio.kumwe.net/agents.md)
+
 Start with a blank editor. Add your host when authors need to reopen a record, use private data or publish. Studio edits three things together. The Model defines the fields, the Blueprint arranges the blocks and bindings, and the Entry holds one item's values.
 
 This example pairs [Studio 0.1.0-beta.14](https://github.com/kumwe/studio/blob/83fac0b49c7cf91b8becbed507ded288c034b5b4/studio-release.json) with [Producer 0.9.0](https://github.com/kumwe/producer/blob/c304b2befbb2c694a00b6fdab8a0cb36aa724ed1/README.md). Keep Studio packages on the same exact release. Check [qualification status](https://github.com/kumwe/studio/blob/main/docs/roadmap/STATUS.md) before deployment.

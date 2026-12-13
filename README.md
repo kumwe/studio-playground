@@ -1,6 +1,6 @@
 # Kumwe Studio playground
 
-After deployment, open [the playground](https://kumwe.github.io/studio-playground/) to try the released [Kumwe Studio](https://github.com/kumwe/studio) editor without signing in. In **Content**, change **Tour title** and press Tab. Check the new heading in **Blueprint**. Choose **Start PHP preview** to watch [Kumwe Producer](https://github.com/kumwe/producer) render the unsaved draft in this tab.
+Open [studio.kumwe.net](https://studio.kumwe.net/) to try the released [Kumwe Studio](https://github.com/kumwe/studio) editor without signing in. In **Content**, change **Tour title** and press Tab. Check the new heading in **Blueprint**. Choose **Start PHP preview** to watch [Kumwe Producer](https://github.com/kumwe/producer) render the unsaved draft in this tab.
 
 Choose **Download project JSON** to keep a draft before changing pages or reloading. **Download starter** provides a self-contained editor, the sample project and the matching notices. Extract it and serve it over HTTP.
 
@@ -51,8 +51,8 @@ The [PHP build](php/build.mjs) checks JoomEngine and Producer against pinned has
 ## Deploy and recover
 
 1. Under [Settings → Pages](https://github.com/kumwe/studio-playground/settings/pages), select **GitHub Actions** as the source. Use `main` for the first deployment and confirm the project URL works.
-2. To use `studio.kumwe.net`, verify the domain in the organization, then add it under Pages in this repository. Set the DNS CNAME for `studio` to `kumwe.github.io`. Enable **Enforce HTTPS** once the certificate is ready. Follow [GitHub's custom domain instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
-3. Confirm `release.json`, the sample, the PHP preview, the extracted starter and the public example on the deployed origin. All internal URLs work at the domain root and under `/studio-playground/`.
+2. The live site is [studio.kumwe.net](https://studio.kumwe.net/). To restore its custom domain, verify the domain in the organization, then add it under Pages in this repository. Set the DNS CNAME for `studio` to `kumwe.github.io`. Enable **Enforce HTTPS** once the certificate is ready. Follow [GitHub's custom domain instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
+3. Confirm [the deployed release](https://studio.kumwe.net/release.json), the sample, the PHP preview, the extracted starter and the public example on the deployed origin. All internal URLs work at the domain root and under `/studio-playground/`.
 
 The [workflow](.github/workflows/pages.yml) builds and tests pull requests with read-only access. Only the deployment job can publish. A push to `main` or a manual run on `main` builds and deploys a tested site. The scheduled job checks both release channels once a day at 04:13 in Windhoek (02:13 UTC). GitHub may delay scheduled jobs. No cross-repository secret, commit to Studio or npm publishing permission is needed.
 

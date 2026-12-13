@@ -1,5 +1,7 @@
 # Preview and publish a page
 
+[Open Kumwe Studio](https://studio.kumwe.net/) · [Integration guide](https://studio.kumwe.net/guides/integrate/) · [Agent guide](https://studio.kumwe.net/agents.md)
+
 [Kumwe Producer](https://github.com/kumwe/producer/blob/c304b2befbb2c694a00b6fdab8a0cb36aa724ed1/README.md) validates Studio documents and renders HTML, CSS and a list of requested enhancements. Your application decides who can publish, which revisions to serve and how to deliver the page. The playground has no publish action.
 
 Choose **Download project JSON** before leaving the editor to keep your work. **Download save-intent JSON** describes one requested save and cannot reopen the project. Neither download changes a public page.

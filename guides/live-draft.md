@@ -1,5 +1,7 @@
 # Preview an unsaved draft
 
+[Open Kumwe Studio](https://studio.kumwe.net/) · [Integration guide](https://studio.kumwe.net/guides/integrate/) · [Agent guide](https://studio.kumwe.net/agents.md)
+
 The playground can render an unsaved edit with PHP in your browser. Previewing the same edit
 with a site's private data, permissions and theme requires the proposed host workflow below.
 Studio 0.1.0-beta.14 does not implement the proposed HTTP operations. Keep
