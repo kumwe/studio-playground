@@ -22,6 +22,7 @@ test(
     await page.goto(url);
     await page.getByRole('link', { name: 'PHP demo', exact: true }).click();
     assert.equal(page.url(), new URL('php/', url).href);
+    await page.locator('[data-demo=tour]').click();
     const editor = page.locator('kumwe-studio-standalone');
     const snapshot = () => editor.evaluate((runtime) => runtime.project.state);
     const start = page.getByRole('button', { name: 'Start PHP preview', exact: true });
@@ -93,10 +94,12 @@ test(
         }
 
         page.once('dialog', (dialog) => dialog.accept());
-        await page.getByRole('button', { name: 'Start blank', exact: true }).click();
+        await page.locator('[data-demo=blank]').click();
         await preview.locator('main:empty').waitFor({ state: 'attached' });
         assert.deepEqual((await snapshot()).blueprint.roots, []);
         assert.equal(await stop.getAttribute('aria-pressed'), 'true');
+        await page.locator('[data-demo=tour]').click();
+        await rendered('Second imported walk');
         await page.getByRole('button', { name: 'Restore tour', exact: true }).click();
         await rendered(before.entry.values.title);
       },

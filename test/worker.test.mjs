@@ -53,7 +53,7 @@ test(
     page.on('request', (request) => {
       if (request.url().endsWith('/producer.bin')) assets.push(request.url());
     });
-    await page.goto(new URL('php/', url).href);
+    await page.goto(new URL('php/?demo=tour', url).href);
     const editor = page.locator('kumwe-studio-standalone');
     await editor.locator('button.pattern-apply').first().waitFor({ state: 'attached' });
 

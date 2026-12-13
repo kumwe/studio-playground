@@ -1,39 +1,53 @@
 # Try the page builder
 
-[Open Kumwe Studio](https://studio.kumwe.net/) · [Integration guide](https://studio.kumwe.net/guides/integrate/) · [Agent guide](https://studio.kumwe.net/agents.md)
+[Open Kumwe Studio](https://studio.kumwe.net/) and start with a finished page. Switch examples using the pictures above the editor. Each demo keeps its own draft in this tab. Before reloading or leaving the playground, open **Project files** and choose **Download project JSON**.
 
-Give the sample walking tour a new title, check it on a phone-sized canvas, then reopen your work.
-Your draft lives in this tab. Choose **Download project JSON** before you reload, leave the playground or start over.
+## Choose a page
 
-## Change the tour title
+| Demo                                                            | Try this                                                                 |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [Kumwe homepage](https://studio.kumwe.net/?demo=home)           | Rewrite the headline, swap the image and text, then move a product card. |
+| [Studio product page](https://studio.kumwe.net/?demo=studio)    | Rearrange the illustrated sections and change the release status.        |
+| [Workshop registration](https://studio.kumwe.net/?demo=contact) | Change the fields and test a visitor form with sample data.              |
+| [Windhoek walking tour](https://studio.kumwe.net/?demo=tour)    | Change **Tour title** to see how a single field supplies a heading.      |
+| [Blank page](https://studio.kumwe.net/?demo=blank)              | Insert a ready-made pattern or build a layout block by block.            |
 
-1. In the walking tour, open **Content** and find **Tour title**.
-2. Enter **A morning walk through central Windhoek**. Press Tab or click outside the field to apply the change.
-3. Return to **Blueprint** and select **Canvas** if the panels are collapsed. The heading now shows your title. Under **Preview width**, try **Mobile**, **Tablet** and **Desktop** to see where the heading wraps.
+## Edit the homepage
 
-The **Model** defines the title field. The **Blueprint** connects a heading to that field. **Content** holds the words for this tour. You can change those words without rearranging the page or saving a revision.
+1. Open **Content**, change **Page title** to **Build with Kumwe** and press Tab. Edit the first paragraph under **Introduction**.
+2. Open **Blueprint**. If the panels are collapsed, choose **Canvas**. The new heading and paragraph appear beside the meerkat.
+3. Try **Mobile**, **Tablet** and **Desktop**. Watch how the image and product cards change position as the page narrows.
 
-## Keep a copy
+**Model** defines which fields are available. **Content** supplies their values for this page. **Blueprint** arranges blocks and connects them to those fields. You can also edit a block's own text directly. In **Outline**, focus the first **Badge**, press **Right Arrow** and change its label. Choose **Back** to return to the outline.
 
-Choose **Download project JSON** to keep the layout, field definitions and values together in `kumwe-studio-project.json`. To resume, choose **Import project JSON** and select that file. Check that your new title reappears. Import replaces the current draft.
+## Move an image or a card
 
-**Download save-intent JSON** shows what Studio would ask an application to save. For example, **Save as new type** describes a reusable layout and fields without this tour’s values. This file cannot reopen the project. Neither download publishes a page.
+1. In **Blueprint**, open **Outline** and select the first **Image** under the first **Columns** block.
+2. Choose **Move up** or press **Alt+Up Arrow** with **Image** focused. On desktop the image moves to the left of the text. On mobile it moves above the text.
+3. Choose **Undo**, then **Redo**. Try the same move on the second **Card** in the product grid. Use **Alt+Down Arrow** to move a block back.
 
-## Preview the tour with PHP
+To replace the illustration, focus **Image** in **Outline** and press **Right Arrow**. Enter **workshop** in **Search media**, choose **Search media library** and pick a thumbnail. Check **Media alternative text**. The image and its description move together. The playground uses a local collection of Kumwe illustrations.
 
-1. Stay in the editor if you see **Start PHP preview**. If your release is ahead of Producer, download your project and open **PHP demo**. This separate editor offers the matching release and accepts compatible project files via **Import project JSON**.
-2. Choose **Start PHP preview**. The first run loads PHP and Kumwe Producer in your browser. Check that the preview shows your new heading.
-3. Change **Tour title** again and press Tab. Producer updates the preview automatically. Choose **Stop PHP preview** when you are finished. Download the project again to keep the latest edit.
+## Add a block or pattern
 
-## Build a second page
+Select the first **Badge** in **Outline** and choose **Add block after**. Search for **Heading** and insert it. Select the new heading and open its details with **Right Arrow** to supply your own text.
 
-1. After downloading your tour, choose **Start blank**.
-2. In **Blueprint**, open **Blocks**. Type **Hero** in **Search blocks and patterns** and choose **Hero** under **Patterns**. Look for the heading **Build something meaningful**.
-3. Choose **Undo** to remove the whole pattern, then **Redo** to bring it back. Clear the search to explore the other patterns and individual blocks.
-4. In **Outline**, use the arrow keys to focus **Heading**. Press **Alt+Down Arrow** to move it below the paragraph, then **Alt+Up Arrow** to move it back.
+On a blank page, open **Blocks** and enter **Hero** in **Search blocks and patterns**. Choose **Hero** under **Patterns**. The heading, paragraph and button arrive together. **Undo** removes the whole pattern.
 
-## If something looks wrong
+## Test a registration form
 
-- **The title still shows the old text.** Leave the field, then check **Blueprint**. In Studio 0.1.0-beta.14, the tour title updates when you leave the field.
-- **A warning repeats after import.** In beta.14, reopening a block with an empty required binding can repeat the same warning. Check the block and supply its missing value. Repeated warnings alone do not mean the block was duplicated.
-- **An image or collection is unavailable.** Some blocks need media or records from a host application. The playground has no access to your private media library or database.
+1. Open the workshop demo and choose **Try form**. Select **Check my registration** with empty fields to see a required-field message.
+2. Choose **Use sample details**, set **Places** to 7 and check again. Change it to 2 and repeat. A successful check clears the form. No booking is made or sent.
+3. Choose **Back to editor**. Change **Workshop title** in **Content** and press Tab. Add a text field in **Model**, then reopen **Try form** to see both changes.
+
+The playground builds this form from the Studio Model. **Use sample details** reads the fictional values in Content. Use sample data only.
+
+## Preview and reopen your draft
+
+Choose **Start PHP preview** on a compatible release. Change a title in **Content** and press Tab. Kumwe Producer renders the new heading locally without saving. **Stop PHP preview** leaves the draft editable. The separate [PHP demo](https://studio.kumwe.net/php/) always pairs matching versions of Studio and Producer.
+
+Open **Project files** and choose **Download project JSON**. To resume, choose **Import project JSON** and select your file. Import replaces the current draft. **Download save-intent JSON** describes a save request for an application. Only the project file reopens the workspace.
+
+To start over, choose **Reset demo** on the active page or **Restore tour** for the walking tour.
+
+For host setup, read the [integration guide](https://studio.kumwe.net/guides/integrate/) or the [agent guide](https://studio.kumwe.net/agents.md).

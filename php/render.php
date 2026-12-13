@@ -6,6 +6,7 @@ use Kumwe\Producer\Canonical\CanonicalJson;
 use Kumwe\Producer\Render\BindingResolution;
 use Kumwe\Producer\Render\CompositionRenderer;
 use Kumwe\Producer\Render\RenderContext;
+use Kumwe\Producer\Render\ResolvedMedia;
 use Kumwe\Producer\Schema\StudioDocumentSchemaRegistry;
 
 // This entry runs in the playground's private PHP worker. Its only input is a
@@ -72,9 +73,32 @@ use Kumwe\Producer\Schema\StudioDocumentSchemaRegistry;
             return BindingResolution::available($value);
         };
 
+        // The signed-in application would provide its own media service. Here
+        // the verified worker bundle is the only source of paths and dimensions.
+        $assets = json_decode(file_get_contents(__DIR__ . '/media.json'), false, 16, JSON_THROW_ON_ERROR);
+        $resolveMedia = static function (stdClass $reference) use ($assets): ?ResolvedMedia {
+            $asset = $assets->{$reference->assetId} ?? null;
+            if (
+                $asset === null
+                || (isset($reference->assetRevision) && $reference->assetRevision !== $asset->revision)
+            ) {
+                return null;
+            }
+            $usage = $reference->accessibility ?? null;
+            $decorative = ($usage->mode ?? null) === 'decorative';
+            return new ResolvedMedia(
+                src: '/' . $asset->src,
+                altText: $decorative ? '' : (is_string($usage->altText ?? null) ? $usage->altText : $asset->altText),
+                caption: !$decorative && is_string($usage->caption ?? null) ? $usage->caption : null,
+                mediaType: 'image/webp',
+                width: $asset->width,
+                height: $asset->height,
+            );
+        };
+
         $result = (new CompositionRenderer())->renderDocument(
             $project->state->blueprint,
-            new RenderContext(resolveBinding: $resolve),
+            new RenderContext(resolveBinding: $resolve, resolveMedia: $resolveMedia),
         );
         $output = json_encode([
             'ok' => true,

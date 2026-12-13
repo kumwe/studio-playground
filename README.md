@@ -1,8 +1,18 @@
 # Kumwe Studio playground
 
-Open [studio.kumwe.net](https://studio.kumwe.net/) to try the released [Kumwe Studio](https://github.com/kumwe/studio) editor without signing in. In **Content**, change **Tour title** and press Tab. Check the new heading in **Blueprint**. Choose **Start PHP preview** to watch [Kumwe Producer](https://github.com/kumwe/producer) render the unsaved draft in this tab.
+Open [studio.kumwe.net](https://studio.kumwe.net/) to try the released [Kumwe Studio](https://github.com/kumwe/studio) editor without signing in. In **Content**, change **Page title** and press Tab. Check the new heading in **Blueprint**. Choose **Start PHP preview** to watch [Kumwe Producer](https://github.com/kumwe/producer) render the unsaved draft in this tab.
 
-Choose **Download project JSON** to keep a draft before changing pages or reloading. **Download starter** provides a self-contained editor, the sample project and the matching notices. Extract it and serve it over HTTP.
+Switch between examples without leaving this tab. Use **Project files → Download project JSON** to keep a draft before following other links or reloading. **Download starter** provides a self-contained editor, the sample project and the matching notices. Extract it and serve it over HTTP.
+
+## Open an example
+
+- [Kumwe homepage](https://studio.kumwe.net/?demo=home) uses the website’s text, product cards and original illustrations. Edit the headline in Content, move an image in Outline or replace it using the media library.
+- [Workshop registration](https://studio.kumwe.net/?demo=contact) uses the host to build a visitor form from Studio’s Model. Add a field, change the workshop title, then choose **Try form**. Validation is local. Use sample details only.
+- [Studio page](https://studio.kumwe.net/?demo=studio) has alternating illustrated sections and an editable cover.
+- [Windhoek tour](https://studio.kumwe.net/?demo=tour) pairs a small example with the static public rendering.
+- [Blank project](https://studio.kumwe.net/?demo=blank) starts from the unconfigured editor.
+
+[The demo inventory](https://studio.kumwe.net/demos.json) records the links and source revision for the artwork. The [asset builder](brand.mjs) verifies a pinned website archive before copying its images and license notices. Only identifiers from this catalogue resolve. No project supplies arbitrary image URLs. The playground adds a host stylesheet to the editing surface, so the local editor and PHP preview can show the same brand.
 
 ## Find the right guide
 
@@ -44,7 +54,7 @@ To review a PR before it goes live, download the **studio-playground-pr** artifa
 | `/stable/` | Highest stable version. The link appears at the first stable release.                           |
 | `/php/`    | Studio pinned to Producer's verified contract. Matching channels also offer PHP preview inline. |
 
-The build reads published `studio-v*` family releases, excluding drafts, mismatched prerelease labels and the quarantined `0.1.0-rc.1`. The [resolver](release.mjs) verifies the archive, detached checksum, release record, asset manifest, JavaScript identities and matching npm publication. The [sample builder](sample.mjs) checks the tour through each release's parser. It may update locks on unused catalogue entries in this repository's example. A change to a block used by the tour, its theme or pattern requires review. Imported visitor files always go directly to Studio.
+The build reads published `studio-v*` family releases, excluding drafts, mismatched prerelease labels and the quarantined `0.1.0-rc.1`. The [resolver](release.mjs) verifies the archive, detached checksum, release record, asset manifest, JavaScript identities and matching npm publication. The [sample builder](sample.mjs) checks each demo through each release's parser. It may update locks on unused catalogue entries in this repository's example. A change to a block used by the tour, its theme or pattern requires review. Imported visitor files always go directly to Studio.
 
 The [PHP build](php/build.mjs) checks JoomEngine and Producer against pinned hashes and verifies Producer's copy of the matching Studio resources. The PHP demo remains available even when Latest moves ahead. Update the pair and regenerate the [example](examples/public/) together. The deployed `release.json` records exact versions, provenance, checksums and module paths. See `licenses.txt` and `php/LICENSES.txt` in the build for third-party notices.
 

@@ -26,8 +26,8 @@ for (const path of ['', 'latest/']) {
     const editor = page.locator('kumwe-studio-standalone');
     const snapshot = () => editor.evaluate((runtime) => runtime.project.state);
     await editor.getByRole('tab', { name: 'Content', exact: true }).click();
-    const input = editor.getByRole('textbox', { name: 'Tour title', exact: true });
-    const title = 'Unsaved sunset walk in Windhoek';
+    const input = editor.getByRole('textbox', { name: 'Page title', exact: true });
+    const title = 'Build a new home in Windhoek';
     await input.fill(title);
     await input.press('Tab');
     const draft = await snapshot();
@@ -39,7 +39,7 @@ for (const path of ['', 'latest/']) {
     if (!compatible) return;
 
     await start.click();
-    const heading = page.frameLocator('#php-page').locator('h2');
+    const heading = page.frameLocator('#php-page').locator('h1');
     await heading.waitFor({ timeout: 50_000 });
     assert.equal(await heading.textContent(), title);
     assert.equal(page.url(), url + path);

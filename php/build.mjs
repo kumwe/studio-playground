@@ -11,6 +11,7 @@ import {
 } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { media } from '../brand.mjs';
 import { producerStudio, sha256, sri } from '../release.mjs';
 
 const cache = join(import.meta.dirname, '../.cache/php');
@@ -126,6 +127,7 @@ function packProducer(directory, output, distribution) {
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
   const files = {
     'render.php': decoder.decode(readFileSync(join(import.meta.dirname, 'render.php'))),
+    'media.json': JSON.stringify(media),
   };
   for (const name of filesAt(directory)) {
     if (name.startsWith('src/') || name.startsWith('resources/')) {

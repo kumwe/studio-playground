@@ -23,8 +23,16 @@ test('release channels and their extracted starters run the advertised Studio bu
     name: 'Explore Windhoek on foot',
     exact: true,
   });
-  const checkTour = async (entry) => {
-    await heading.waitFor();
+  const checkPage = async (entry, starter = false) => {
+    if (starter) await heading.waitFor();
+    else
+      await editor
+        .getByRole('heading', {
+          level: 1,
+          name: 'Publish your world. Run your business. Extend everything.',
+          exact: true,
+        })
+        .waitFor();
     // A version label alone cannot detect a channel importing the default bundle by mistake.
     const modules = await page.evaluate(() =>
       performance
@@ -52,7 +60,7 @@ test('release channels and their extracted starters run the advertised Studio bu
     assert.equal(page.url(), target.href);
     assert.equal(await link.getAttribute('aria-current'), 'page');
     assert.equal(await page.locator('.version').innerText(), version);
-    await checkTour(entry);
+    await checkPage(entry);
 
     const pending = page.waitForEvent('download');
     await page.getByRole('link', { name: /Download starter/ }).click();
@@ -68,7 +76,7 @@ test('release channels and their extracted starters run the advertised Studio bu
     await page.goto(starter.url);
     assert.equal(await page.title(), 'Kumwe Studio ' + version);
     await editor.getByLabel('Import project JSON').setInputFiles(join(root, 'tour.json'));
-    await checkTour(entry);
+    await checkPage(entry, true);
     await page.goto(url);
   }
   assert.deepEqual(errors, []);
