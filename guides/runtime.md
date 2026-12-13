@@ -1,5 +1,7 @@
 # Run PHP in the playground
 
+[Open Kumwe Studio](https://studio.kumwe.net/) · [Integration guide](https://studio.kumwe.net/guides/integrate/) · [Agent guide](https://studio.kumwe.net/agents.md)
+
 Choose **Start PHP preview** in a compatible editor. Open **Content**, change **Tour title** and press Tab. The preview updates when Studio applies the edit. Expand **HTML, CSS and requested enhancements** to inspect Producer’s output.
 
 The **PHP demo** at `php/` pairs [Studio 0.1.0-beta.14](https://github.com/kumwe/studio/releases/tag/studio-v0.1.0-beta.14) with [Producer 0.9.0](https://github.com/kumwe/producer/tree/c304b2befbb2c694a00b6fdab8a0cb36aa724ed1). This pairing remains available when another editor channel moves ahead. Download your project before switching pages. Each editor starts its own session.
