@@ -50,4 +50,12 @@ Open **Project files** and choose **Download project JSON**. To resume, choose *
 
 To start over, choose **Reset demo** on the active page or **Restore tour** for the walking tour.
 
+## Send feedback
+
+Choose **Give feedback on GitHub** below the editor. The link opens an issue draft with the example URL and Studio version. Describe the steps, what you expected, what happened and the browser you used. Leave out private projects and personal details. You can review the report before you submit it.
+
+## Run the starter locally
+
+To try Studio on your own machine, choose **Download starter**, extract it and follow `README.txt`. The Windhoek walking tour opens automatically. You can restore it by importing the included `tour.json`.
+
 For host setup, read the [integration guide](https://studio.kumwe.net/guides/integrate/) or the [agent guide](https://studio.kumwe.net/agents.md).

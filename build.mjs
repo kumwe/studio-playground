@@ -95,7 +95,7 @@ put(
       id,
       title,
       description,
-      href: '?demo=' + id,
+      href: './?demo=' + id,
       art: art ? media[art].src : null,
     })),
   }),
@@ -190,7 +190,10 @@ function editor(path, d) {
     .replace("'./controls.js'", JSON.stringify(base + controlModule))
     .replace(
       '/* playground-data */',
-      () => 'const site=' + JSON.stringify({ samples: d.samples, media, theme, ui, base }) + ';',
+      () =>
+        'const site=' +
+        JSON.stringify({ samples: d.samples, media, theme, ui, base, path, version: d.version }) +
+        ';',
     )
     .replace("'./studio.js'", JSON.stringify('./' + d.entry))
     .replace("'./preview.js'", JSON.stringify(base + 'php/preview.js'));
@@ -248,7 +251,7 @@ function editor(path, d) {
  </div>
  ${compatible ? '<a class="return" href="#php-result" hidden>Jump to PHP preview</a>' : ''}
  <details id="project"><summary>Inspect the current Model, Blueprint and Entry</summary><pre id="snapshot"></pre></details>
- <p class="more">Projects stay in this tab. Choose Project files → Download project JSON to keep a copy. ${link('https://github.com/kumwe/studio/releases/tag/studio-v' + d.version, 'Studio ' + d.version + ' release notes')}</p>`;
+ <p class="more">Projects stay in this tab. Choose Project files → Download project JSON to keep a copy. ${link('https://github.com/kumwe/studio/releases/tag/studio-v' + d.version, 'Studio ' + d.version + ' release notes')} · <a id="report" target="_blank" rel="noopener noreferrer" href="https://github.com/kumwe/studio-playground/issues/new">Give feedback on GitHub ↗</a></p>`;
   put(
     path + 'index.html',
     shell(
@@ -267,7 +270,14 @@ function editor(path, d) {
 
 function starter(path, d) {
   const directory = join(dist, path, 'starter');
-  const js = `import { mountStudio } from './${d.entry}';\nawait mountStudio('#studio');\n`;
+  const js = `import { mountStudio, StudioAuthoringControlRegistry } from './${d.entry}';
+const { element } = await mountStudio('#studio');
+element.importProjectJson(${JSON.stringify(d.tour)});
+await element.updateComplete;
+element.contextualElement.authoringControlRegistry = new StudioAuthoringControlRegistry({
+  strictContentSecurityPolicy: true,
+});
+`;
   put(
     path + 'starter/index.html',
     `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -279,7 +289,7 @@ function starter(path, d) {
   put(path + 'starter/editor.js', js);
   put(
     path + 'starter/README.txt',
-    `Studio ${d.version}\nServe this folder from a static web server. For example, run\npython3 -m http.server 8080 --bind 127.0.0.1\nThen open http://127.0.0.1:8080/ and import tour.json.\nThe editor keeps data in this tab. Download project JSON to keep edits.\n\n${d.archiveUrl}\nSHA-256 ${d.archiveSha256}\n`,
+    `Studio ${d.version}\nServe this folder from a static web server. For example, run\npython3 -m http.server 8080 --bind 127.0.0.1\nOpen http://127.0.0.1:8080/ to edit the preloaded Windhoek walking tour.\nIn Content, change Tour title and press Tab. Check the heading in Blueprint.\nDownload project JSON to keep edits. Reload or import tour.json to restore the example.\n\n${d.archiveUrl}\nSHA-256 ${d.archiveSha256}\n`,
   );
   put(path + 'starter/tour.json', d.tour);
   for (const [name, bytes] of d.files)
@@ -356,7 +366,7 @@ ${pages.map((p) => '- [' + p.title + '](' + p.markdown + ')').join('\n')}
 
 ## Verify your implementation
 
-1. Download [the starter](starter.zip) and serve the extracted directory over loopback HTTP. Import [tour.json](tour.json). Change Tour title in Content, press Tab, then check the heading in Blueprint. Save a project locally, reload, import it and verify the new title.
+1. Download [the starter](starter.zip) and serve the extracted directory over loopback HTTP. The Windhoek walking tour opens automatically. Change Tour title in Content, press Tab, then check the heading in Blueprint. Download project JSON, reload, import your file and verify the new title. Import [tour.json](tour.json) to restore the example.
 2. Use [the integration guide](guides/integrate.md) to choose a standalone or authenticated mount. An HTTP refusal must stay visible. Never silently open a local session on a host failure.
 3. Before enabling publication, verify the pinned schemas, test permission refusals and revision conflicts, then compare approved public HTML with JavaScript disabled. The live-draft guide is a proposal. Never register proposed operations against a release that does not implement them.
 

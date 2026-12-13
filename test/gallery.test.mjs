@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { chromium } from 'playwright';
+import { serve } from './server.mjs';
+
+test('mobile gallery keeps drafts separate across history, reset and file imports', async (t) => {
+  const { url, close } = await serve();
+  t.after(close);
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 875 } });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const editor = page.locator('kumwe-studio-standalone');
+  const card = (id) => page.locator('[data-demo="' + id + '"]');
+  const selected = (id) => page.locator('[data-demo="' + id + '"][aria-current]').waitFor();
+  const draft = () => editor.evaluate((element) => element.exportProjectJson());
+  const load = (json) =>
+    editor.getByLabel('Import project JSON').setInputFiles({
+      name: 'project.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(json),
+    });
+  const report = async () => new URL(await page.locator('#report').getAttribute('href'));
+  await page.goto(url + 'latest/?demo=blank&ignore=uniqueTestMarker1783');
+  await selected('blank');
+  const box = await card('blank').boundingBox();
+  assert.ok(box.x >= 0 && box.x + box.width <= 390);
+  assert.deepEqual(JSON.parse(await draft()).state.blueprint.roots, []);
+  const issue = await report();
+  assert.equal(
+    issue.origin + issue.pathname,
+    'https://github.com/kumwe/studio-playground/issues/new',
+  );
+  assert.ok(issue.searchParams.get('body').includes('https://studio.kumwe.net/latest/?demo=blank'));
+  assert.ok(!issue.href.includes('uniqueTestMarker1783'));
+
+  await card('home').click();
+  await selected('home');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  const home = await draft();
+  const before = JSON.parse(home).state.entry.values.title;
+  const title = editor.locator('.local-canvas-host h1');
+  await title.waitFor();
+  assert.ok((await title.boundingBox()).y < 875);
+  await editor.getByRole('tab', { name: 'Content', exact: true }).click();
+  const input = editor.getByRole('textbox', { name: 'Page title', exact: true });
+  const edit = 'Confidential edit';
+  await input.fill(edit);
+  await input.press('Tab');
+  await page.locator('[data-demo=home][data-changed]').waitFor();
+  await card('contact').click();
+  await selected('contact');
+  const workshop = await draft();
+  await page.goBack();
+  await selected('home');
+  assert.equal(JSON.parse(await draft()).state.entry.values.title, edit);
+  assert.ok(!(await report()).href.includes('Confidential'));
+  await page.goForward();
+  await selected('contact');
+  assert.equal(await draft(), workshop);
+  await page.goBack();
+  await selected('home');
+
+  const reset = page.locator('#sample');
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await reset.click();
+  assert.equal(JSON.parse(await draft()).state.entry.values.title, edit);
+  page.once('dialog', (dialog) => dialog.accept());
+  await reset.click();
+  await page.locator('[data-demo=home]:not([data-changed])').waitFor();
+  assert.equal(JSON.parse(await draft()).state.entry.values.title, before);
+
+  // Opening the form depends on the imported Model, even in the homepage slot.
+  await page.locator('#files').click();
+  await load(workshop);
+  await page.locator('#visitor-form').click();
+  await page.getByRole('form', { name: 'Workshop registration' }).waitFor();
+  assert.ok(await page.locator('#php-toggle').isHidden());
+  await page.locator('#visitor-form').click();
+  await load(home);
+  await page.locator('#visitor-form').waitFor({ state: 'hidden' });
+  assert.deepEqual(errors, []);
+});

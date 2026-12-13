@@ -336,38 +336,66 @@ textarea,
     grid-area: 3 / 1;
   }
 }
+
+/* Preserve the canvas height on phones. The browser scrolls focused controls
+   into view when the user tabs across a row. */
 @container studio-frame (width < 39rem) {
   .contextual-header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: 0.45rem 0.65rem;
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    gap: 0.65rem;
+    padding: 0.35rem 0.55rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
   }
-  .contextual-actions {
-    display: contents;
-  }
+  .contextual-identity,
+  .contextual-actions,
+  .contextual-presentations,
   .contextual-save-actions {
-    grid-area: 1 / 2;
-  }
-  .contextual-presentations {
-    grid-column: 1 / -1;
+    flex: none;
+    flex-wrap: nowrap;
   }
   .contextual-identity h1 {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .contextual-actions button,
+  .contextual-mode-tabs button {
+    white-space: nowrap;
+    min-block-size: 2rem;
+    padding: 0.28rem 0.5rem;
   }
   .contextual-mode-tabs {
-    padding: 0.4rem 0.6rem;
+    padding: 0.32rem 0.55rem;
   }
 }
 @container studio-workspace (width < 29rem) {
+  .pane-switcher,
   .canvas-toolbar {
-    gap: 0.35rem;
-    padding: 0.4rem;
+    flex: none;
+    flex-wrap: nowrap;
+    gap: 0.27rem;
+    padding: 0.32rem 0.45rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
   }
-  .canvas-toolbar button {
+  .canvas-toolbar button,
+  .pane-switcher button {
+    min-block-size: 2rem;
+    padding: 0.26rem 0.42rem;
     font-size: 0.75rem;
-    padding-inline: 0.35rem;
+    white-space: nowrap;
   }
   .canvas-toolbar .toolbar,
-  .canvas-toolbar .viewport-switcher {
+  .canvas-toolbar .viewport-switcher,
+  .canvas-toolbar .command-palette-toggle {
+    flex: none;
+    flex-wrap: nowrap;
     gap: 0.25rem;
+  }
+  .preview-status {
+    font-size: 0.6875rem;
+    padding-block: 0.2rem;
   }
 }
