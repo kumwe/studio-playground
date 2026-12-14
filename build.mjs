@@ -114,7 +114,7 @@ function clientModule(file) {
 const formModule = clientModule('form');
 const controlModule = clientModule('controls');
 
-function shell(title, base, current, body, extra = '', lab = false) {
+function shell(title, base, current, body, extra = '', lab = false, gallery = '') {
   const policy = [
     "default-src 'none'",
     "script-src 'self'",
@@ -132,8 +132,10 @@ function shell(title, base, current, body, extra = '', lab = false) {
     lab ? "worker-src 'self'" : "worker-src 'none'",
   ].join('; ');
   const nav = [['', 'Editor'], ['php/', 'PHP demo'], ...pages.map((p) => [p.page, p.title])];
+  const navigation = `<nav aria-label="Playground">${nav.map(([path, label]) => link(base + path, label, path === current || (!path && ['latest/', 'stable/'].includes(current)))).join('')}</nav>
+<a class="main-site" href="https://www.kumwe.net/">Kumwe.net ↗</a>`;
   return `<!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="${gallery ? 'light' : 'dark'}">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${policy}">
@@ -148,10 +150,9 @@ ${extra}
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap top-inner">
 <a class="brand" href="${base}"><img width="108" height="42" src="${base}brand/kumwe-wordmark-255x100.png" alt="Kumwe"><span>Studio</span></a>
-<nav aria-label="Playground">${nav.map(([path, label]) => link(base + path, label, path === current || (!path && ['latest/', 'stable/'].includes(current)))).join('')}</nav>
-<a class="main-site" href="https://www.kumwe.net/">Kumwe.net ↗</a></div></header>
+${gallery ? `<nav class="examples" aria-label="Example projects">${gallery}</nav>${link(base + 'guides/try/', 'Quick guide')}` : navigation}</div></header>
 <main id="main" class="wrap">${body}</main>
-<footer class="wrap"><strong>Kumwe Studio</strong> ${link(base + 'example/', 'Example public page')} ${link(base + 'agents.md', 'Agent guide')} ${link(base + 'release.json', 'Release data')} ${link(base + 'licenses.txt', 'Licenses')} ${link('https://github.com/kumwe/studio-playground', 'Source')}</footer>
+<footer class="wrap">${gallery ? navigation : ''}<strong>Kumwe Studio</strong> ${link(base + 'example/', 'Example public page')} ${link(base + 'agents.md', 'Agent guide')} ${link(base + 'release.json', 'Release data')} ${link(base + 'licenses.txt', 'Licenses')} ${link('https://github.com/kumwe/studio-playground', 'Source')}</footer>
 </body></html>\n`;
 }
 
@@ -226,18 +227,14 @@ function editor(path, d) {
     <span><strong>${name}</strong><small>${detail}</small></span></a>`,
     )
     .join('');
-  const page = `<div class="browse">
-  <h1>${lab ? 'PHP demo' : 'Page playground'}</h1><span class="version">${d.version}</span>
-  <span id="catalogue"></span>
-  <div class="tracks">${lab ? link('./LICENSES.txt', 'Runtime licenses') : tracks + link(base + 'latest/', 'Latest ' + latest.version, path === 'latest/' || (!path && !stable)) + link('./starter.zip', 'Download starter ↓')}</div>
- </div>
- <nav class="examples" aria-label="Example projects">${gallery}</nav>
+  const page = `<h1 class="visually-hidden">${lab ? 'PHP demo' : 'Page playground'}</h1>
  ${lab ? labIntro : ''}
  <div class="toolbar">
+ <button id="headline" type="button" class="primary" aria-controls="editor" hidden>Edit headline</button>
  <p id="feedback" role="status">Choose an example to edit.</p>
  <div class="actions">
  <button id="visitor-form" type="button" aria-controls="form-view" aria-expanded="false" class="primary" hidden>Try form</button>
- <button id="files" type="button" aria-expanded="false">Project files</button>
+ <button id="files" type="button" aria-expanded="false" aria-controls="editor">Project files</button>
  <button id="sample" type="button">Reset demo</button>
  ${compatible ? toggle : ''}
  </div></div>
@@ -250,6 +247,11 @@ function editor(path, d) {
  <div id="editor" tabindex="-1"></div>
  </div>
  ${compatible ? '<a class="return" href="#php-result" hidden>Jump to PHP preview</a>' : ''}
+ <div class="browse">
+  <strong>Studio</strong><span class="version">${d.version}</span>
+  <span id="catalogue"></span>
+  <div class="tracks">${lab ? link('./LICENSES.txt', 'Runtime licenses') : tracks + link(base + 'latest/', 'Latest ' + latest.version, path === 'latest/' || (!path && !stable)) + link('./starter.zip', 'Download starter ↓')}</div>
+ </div>
  <details id="project"><summary>Inspect the current Model, Blueprint and Entry</summary><pre id="snapshot"></pre></details>
  <p class="more">Projects stay in this tab. Choose Project files → Download project JSON to keep a copy. ${link('https://github.com/kumwe/studio/releases/tag/studio-v' + d.version, 'Studio ' + d.version + ' release notes')} · <a id="report" target="_blank" rel="noopener noreferrer" href="https://github.com/kumwe/studio-playground/issues/new">Give feedback on GitHub ↗</a></p>`;
   put(
@@ -263,6 +265,7 @@ function editor(path, d) {
 <link rel="modulepreload" href="./${d.entry}" crossorigin="anonymous" integrity="${sri(module)}">
 <script type="module" src="./${programPath}" crossorigin="anonymous" integrity="${sri(program)}"></script>`,
       compatible,
+      gallery,
     ),
   );
   if (!lab) starter(path, d);

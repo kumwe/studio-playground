@@ -82,3 +82,72 @@ test('mobile gallery keeps drafts separate across history, reset and file import
   await page.locator('#visitor-form').waitFor({ state: 'hidden' });
   assert.deepEqual(errors, []);
 });
+
+test('the headline shortcut edits the native field and follows the current project', async (t) => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  t.after(() => browser.close());
+  for (const [base, width, demo, name, tag] of [
+    ['/', 1366, 'home', 'Page title', 'h1'],
+    ['/studio-playground/', 390, 'tour', 'Tour title', 'h2'],
+  ]) {
+    await t.test(base + demo, async (step) => {
+      const { url, close } = await serve(base);
+      step.after(close);
+      const page = await browser.newPage({ viewport: { width, height: 768 } });
+      step.after(() => page.close());
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      await page.goto(url + '?demo=' + demo);
+      const editor = page.locator('kumwe-studio-standalone');
+      const heading = editor.locator('.local-canvas-host ' + tag).first();
+      const edit = page.getByRole('button', { name: 'Edit headline', exact: true });
+      const back = page.getByRole('button', { name: 'Back to page', exact: true });
+      const field = editor.getByRole('textbox', { name, exact: true });
+      const state = () => editor.evaluate((el) => el.project.state);
+      await heading.waitFor();
+      const original = await state();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      assert.ok((await heading.boundingBox()).y < 600);
+      await edit.press('Enter');
+      await field.waitFor();
+      await field.evaluate((input) => {
+        if (
+          !input.matches(':focus') ||
+          input.selectionStart !== 0 ||
+          input.selectionEnd !== input.value.length
+        )
+          throw Error('The existing headline must be ready to replace');
+      });
+      const title = 'Windhoek by night';
+      await page.keyboard.type(title);
+      await back.click();
+      await heading.waitFor();
+      assert.equal(await heading.textContent(), title);
+      const changed = await state();
+      assert.deepEqual(changed.blueprint, original.blueprint);
+      assert.deepEqual(changed.model, original.model);
+      assert.equal(changed.entry.values.title, title);
+
+      await page.locator('[data-demo=blank]').click();
+      await edit.waitFor({ state: 'hidden' });
+      await page.locator('[data-demo=' + demo + ']').click();
+      await edit.waitFor();
+      assert.equal(await heading.textContent(), title);
+
+      // Keep the title field but remove the heading it supplies.
+      const imported = await editor.evaluate((el) => JSON.parse(el.exportProjectJson()));
+      imported.state.blueprint.roots = [];
+      await page.locator('#files').click();
+      await editor.getByLabel('Import project JSON').setInputFiles({
+        name: 'without-heading.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(imported)),
+      });
+      await page.locator('#feedback', { hasText: 'Project imported' }).waitFor();
+      await page.locator('#files').click();
+      assert.ok(await edit.isHidden());
+      assert.deepEqual((await state()).blueprint.roots, []);
+      assert.deepEqual(errors, []);
+    });
+  }
+});

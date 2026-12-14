@@ -11,6 +11,10 @@
   margin: 0;
   container-type: inline-size;
 }
+/* An empty editor has no dark page content yet. */
+:host .canvas-page:empty {
+  background: transparent;
+}
 .canvas-page * {
   box-sizing: border-box;
 }

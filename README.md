@@ -1,8 +1,8 @@
 # Kumwe Studio playground
 
-Open [studio.kumwe.net](https://studio.kumwe.net/) to try the released [Kumwe Studio](https://github.com/kumwe/studio) editor without signing in. In **Content**, change **Page title** and press Tab. Check the new heading in **Blueprint**. Choose **Start PHP preview** to watch [Kumwe Producer](https://github.com/kumwe/producer) render the unsaved draft in this tab.
+Open [studio.kumwe.net](https://studio.kumwe.net/) to try the released [Kumwe Studio](https://github.com/kumwe/studio) editor without signing in. Choose **Edit headline**, type a new title and select **Back to page**. Select the illustration on the page to replace it. Choose **Start PHP preview** to watch [Kumwe Producer](https://github.com/kumwe/producer) render the unsaved draft in this tab.
 
-Switch between examples without leaving this tab. Use **Project files → Download project JSON** to keep a draft before following other links or reloading. **Download starter** provides a self-contained editor and matching notices. Extract it and serve it over HTTP. The Windhoek walking tour opens automatically. Import the bundled `tour.json` to restore the original.
+Switch between examples without leaving this tab. Use **Project files → Download project JSON** to keep a draft before following other links or reloading. **Download starter** below the editor provides a self-contained editor and matching notices. Extract it and serve it over HTTP. The Windhoek walking tour opens automatically. Import the bundled `tour.json` to restore the original.
 
 ## Open an example
 
