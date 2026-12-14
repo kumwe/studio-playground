@@ -82,12 +82,84 @@ function configure(context) {
 }
 
 const hints = {
-  home: 'In Content, edit Page title. In Blueprint, select the image to change it or move it.',
-  studio: 'Choose a section in Outline. Use Alt + ↑ or ↓ to move it, then try Undo.',
-  contact: 'Edit Workshop title in Content, add a field in Model, then choose Try form.',
-  tour: 'In Content, change Tour title and press Tab. Check your heading in Blueprint.',
-  blank: 'Choose Add blocks or open Blocks to insert a heading, image or pattern.',
+  home: 'Select the illustration to replace it, or drag it to move it.',
+  studio: 'Drag a section to rearrange the page. Undo reverses the move.',
+  contact: 'Use Model to add a field, then choose Try form to test it.',
+  tour: 'Select the button on the page to edit its label and link.',
+  blank: 'Choose Hero for a heading, text and button. You can also find it in Blocks.',
 };
+const headline = find('headline');
+const feedback = find('feedback');
+
+// Link the shortcut only to a heading still supplied by the editable title field.
+// Deleting a heading or importing an unrelated project can remove this path.
+function usesTitle(node) {
+  const source = node.bindings?.text?.source;
+  return (
+    (node.type === 'studio.core/heading' &&
+      source?.kind === 'entry-field' &&
+      source.fieldPath.length === 1 &&
+      source.fieldPath[0] === 'title') ||
+    Object.values(node.slots ?? {}).some((children) => children.some(usesTitle))
+  );
+}
+
+function needsPicture(node) {
+  return (
+    (node.type === 'studio.core/image' && !node.bindings?.asset) ||
+    Object.values(node.slots ?? {}).some((children) => children.some(needsPicture))
+  );
+}
+
+function guide() {
+  if (opening || !current) return;
+  const context = editor.contextualElement;
+  const form = !find('form-view').hidden;
+  const files = editor.hasAttribute('project-files');
+  const minimized = context.currentPresentation === 'minimized';
+  const content = context.currentMode === 'content';
+  headline.hidden = form || files || minimized || !drafts.get(current).hasHeadline;
+  headline.textContent = content ? 'Back to page' : 'Edit headline';
+  if (form) feedback.textContent = 'Use sample details to try the form. Nothing is submitted.';
+  else if (files)
+    feedback.textContent =
+      'Import replaces the current draft. Download a copy first to keep your edits.';
+  else if (minimized) feedback.textContent = 'Choose a larger view to return to the editor.';
+  else if (content) feedback.textContent = 'Edit a field and press Tab to update the page.';
+  else if (context.currentMode === 'model')
+    feedback.textContent = 'Add fields here, then fill them in under Content.';
+  else if (drafts.get(current).needsPicture)
+    feedback.textContent = 'Select the empty Image block and choose a picture from the media library.';
+  else if (drafts.get(current).imported)
+    feedback.textContent = 'Use Project files to download a copy before leaving this tab.';
+  else if (current === 'blank' && drafts.get(current).hasBlocks)
+    feedback.textContent = 'Select a block on your page to edit it, or drag it to move it.';
+  else feedback.textContent = hints[current];
+}
+
+headline.addEventListener('click', async () => {
+  if (opening) return;
+  const context = editor.contextualElement;
+  const mode = context.currentMode === 'content' ? 'blueprint' : 'content';
+  context.setMode(mode);
+  await context.updateComplete;
+  await context.blueprintElement?.updateComplete;
+  if (context !== editor.contextualElement || context.currentMode !== mode) return;
+
+  // Studio owns validation and edits. Only move focus to its existing field.
+  if (mode === 'content') {
+    const title = context.shadowRoot.querySelector('[data-field-path="title"] input[type="text"]');
+    if (title && !title.disabled) {
+      title.focus();
+      title.select();
+      return;
+    }
+  }
+  context.shadowRoot.querySelector('[role="tab"][aria-selected="true"]')?.focus();
+});
+editor.addEventListener('studio-contextual-mode-change', guide);
+editor.addEventListener('studio-contextual-presentation-change', guide);
+
 const requested = () => new URL(location.href).searchParams.get('demo');
 const drafts = new Map();
 let current;
@@ -135,6 +207,7 @@ function closeForm() {
   find('visitor-form').textContent = 'Try form';
   document.querySelector('.workspace').hidden = false;
   if (find('php-toggle')) find('php-toggle').hidden = false;
+  guide();
 }
 function track() {
   if (opening || !current) return;
@@ -142,7 +215,31 @@ function track() {
   const draft = drafts.get(current);
   draft.json = json;
   draft.dirty = draft.original !== json;
-  find('visitor-form').hidden = !editor.project.state.model.fields.some(
+  const { capabilities, state } = editor.project;
+  const wasAvailable = draft.hasHeadline;
+  const neededPicture = draft.needsPicture;
+  const hadBlocks = draft.hasBlocks;
+  draft.hasBlocks = state.blueprint.roots.length > 0;
+  draft.needsPicture = state.blueprint.roots.some(needsPicture);
+  draft.hasHeadline =
+    capabilities.modes.includes('content') &&
+    capabilities.modes.includes('blueprint') &&
+    state.model.fields.some(
+      (field) =>
+        field.id === 'title' &&
+        field.kind === 'string' &&
+        field.cardinality === 'one' &&
+        !field.authoring?.hidden &&
+        !field.authoring?.readOnly,
+    ) &&
+    state.blueprint.roots.some(usesTitle);
+  if (
+    wasAvailable !== draft.hasHeadline ||
+    neededPicture !== draft.needsPicture ||
+    hadBlocks !== draft.hasBlocks
+  )
+    guide();
+  find('visitor-form').hidden = !state.model.fields.some(
     (field) =>
       field.semanticRole === 'workshop.local/title' ||
       field.semanticRole === 'workshop.local/email',
@@ -150,8 +247,7 @@ function track() {
   document
     .querySelector('[data-demo="' + current + '"]')
     .toggleAttribute('data-changed', draft.dirty);
-  if (find('project').open)
-    find('snapshot').textContent = JSON.stringify(editor.project.state, null, 2);
+  if (find('project').open) find('snapshot').textContent = JSON.stringify(state, null, 2);
 }
 editor.addController({
   hostUpdated() {
@@ -162,11 +258,12 @@ editor.addController({
     const captured = session;
     context.updateComplete.then(() => {
       if (session !== captured) return;
-      if (!opening) {
+      if (!opening && current) {
+        drafts.get(current).imported = true;
         track();
-        find('feedback').textContent =
-          'Project imported. Changes stay in this tab. Download a copy to keep them.';
         closeForm();
+        feedback.textContent =
+          'Project imported. Changes stay in this tab. Download a copy to keep them.';
       }
       editor.dispatchEvent(new Event('playground-replaced'));
     });
@@ -201,12 +298,12 @@ async function show(id, reset = false) {
     current = id;
     updateGallery(id);
     find('sample').textContent = id === 'tour' ? 'Restore tour' : 'Reset demo';
-    find('feedback').textContent = hints[id];
     find('loading').hidden = true;
   } finally {
     opening = false;
   }
   track();
+  guide();
 }
 find('catalogue').textContent =
   createCoreProductionBlockDefinitions().length +
@@ -221,9 +318,6 @@ find('project').addEventListener('toggle', () => {
 find('files').addEventListener('click', () => {
   const visible = editor.toggleAttribute('project-files');
   find('files').setAttribute('aria-expanded', String(visible));
-  find('feedback').textContent = visible
-    ? 'Import replaces the current draft. Download a copy first to keep your edits.'
-    : hints[current];
   closeForm();
 });
 find('visitor-form').addEventListener('click', () => {
@@ -239,6 +333,7 @@ find('visitor-form').addEventListener('click', () => {
   document.querySelector('.workspace').hidden = true;
   find('visitor-form').textContent = 'Back to editor';
   find('visitor-form').setAttribute('aria-expanded', 'true');
+  guide();
 });
 find('sample').addEventListener('click', () => show(current, true));
 for (const a of document.querySelectorAll('[data-demo]')) {

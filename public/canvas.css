@@ -11,6 +11,10 @@
   margin: 0;
   container-type: inline-size;
 }
+/* An empty editor has no dark page content yet. */
+:host .canvas-page:empty {
+  background: transparent;
+}
 .canvas-page * {
   box-sizing: border-box;
 }
@@ -109,6 +113,26 @@
 }
 .canvas-page [data-studio-block='image'] figure {
   margin: 0;
+}
+/* Give the editor's empty image a large selection target. The public and
+   PHP renderers retain the original fallback text without editor styling. */
+:host .canvas-page [data-studio-block='image'] > p[role='status'] {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  min-block-size: 6rem;
+  padding: 0.75rem;
+  background: #102342;
+  border: 2px dashed #70b5d6;
+  border-radius: 0.6rem;
+  color: #c3d1e8;
+  font-size: 0.9rem;
+}
+:host .canvas-page [data-studio-block='image'] > p[role='status']::before {
+  content: 'Select this block to choose a picture';
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
 }
 .canvas-page [data-studio-block='card'] {
   border: 1px solid #1b4058;
