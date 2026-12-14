@@ -69,3 +69,30 @@ test('replace an illustration through Studio and reopen its portable reference',
   assert.equal(await image.getAttribute('src'), src.pathname);
   assert.deepEqual(faults, []);
 });
+
+test('a new image has a visible target and guidance until the author chooses a picture', async (t) => {
+  const { url, close } = await serve();
+  t.after(close);
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  page.setDefaultTimeout(12000);
+  await page.goto(url + '?demo=blank');
+  const editor = page.locator('kumwe-studio-standalone');
+  await editor.getByRole('button', { name: 'Image', exact: true }).first().click();
+  const feedback = page.locator('#feedback');
+  await feedback.filter({ hasText: 'choose a picture' }).waitFor();
+  const block = editor.locator('.local-canvas-host [data-studio-block="image"]').first();
+  const fallback = block.locator('p[role="status"]');
+  await fallback.waitFor();
+  // The desktop page is scaled to the available editor width.
+  assert.ok(await fallback.evaluate((element) => element.offsetHeight >= 96));
+  assert.ok((await fallback.boundingBox()).height >= 48);
+  const id = await block.getAttribute('data-studio-node');
+  await editor.locator('rect[data-node-id="' + id + '"]').first().click();
+  const tile = editor.getByRole('button', { name: /^Select .*\.webp \(image\)$/ }).first();
+  await tile.click();
+  await block.locator('img').waitFor();
+  await feedback.filter({ hasText: 'Select a block on your page' }).waitFor();
+  assert.equal(await fallback.count(), 0);
+});

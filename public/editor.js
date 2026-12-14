@@ -86,7 +86,7 @@ const hints = {
   studio: 'Drag a section to rearrange the page. Undo reverses the move.',
   contact: 'Use Model to add a field, then choose Try form to test it.',
   tour: 'Select the button on the page to edit its label and link.',
-  blank: 'Search for Hero in Blocks to add a heading, text and button together.',
+  blank: 'Choose Hero for a heading, text and button. You can also find it in Blocks.',
 };
 const headline = find('headline');
 const feedback = find('feedback');
@@ -101,6 +101,13 @@ function usesTitle(node) {
       source.fieldPath.length === 1 &&
       source.fieldPath[0] === 'title') ||
     Object.values(node.slots ?? {}).some((children) => children.some(usesTitle))
+  );
+}
+
+function needsPicture(node) {
+  return (
+    (node.type === 'studio.core/image' && !node.bindings?.asset) ||
+    Object.values(node.slots ?? {}).some((children) => children.some(needsPicture))
   );
 }
 
@@ -121,8 +128,12 @@ function guide() {
   else if (content) feedback.textContent = 'Edit a field and press Tab to update the page.';
   else if (context.currentMode === 'model')
     feedback.textContent = 'Add fields here, then fill them in under Content.';
+  else if (drafts.get(current).needsPicture)
+    feedback.textContent = 'Select the empty Image block and choose a picture from the media library.';
   else if (drafts.get(current).imported)
     feedback.textContent = 'Use Project files to download a copy before leaving this tab.';
+  else if (current === 'blank' && drafts.get(current).hasBlocks)
+    feedback.textContent = 'Select a block on your page to edit it, or drag it to move it.';
   else feedback.textContent = hints[current];
 }
 
@@ -206,6 +217,10 @@ function track() {
   draft.dirty = draft.original !== json;
   const { capabilities, state } = editor.project;
   const wasAvailable = draft.hasHeadline;
+  const neededPicture = draft.needsPicture;
+  const hadBlocks = draft.hasBlocks;
+  draft.hasBlocks = state.blueprint.roots.length > 0;
+  draft.needsPicture = state.blueprint.roots.some(needsPicture);
   draft.hasHeadline =
     capabilities.modes.includes('content') &&
     capabilities.modes.includes('blueprint') &&
@@ -218,7 +233,12 @@ function track() {
         !field.authoring?.readOnly,
     ) &&
     state.blueprint.roots.some(usesTitle);
-  if (wasAvailable !== draft.hasHeadline) guide();
+  if (
+    wasAvailable !== draft.hasHeadline ||
+    neededPicture !== draft.needsPicture ||
+    hadBlocks !== draft.hasBlocks
+  )
+    guide();
   find('visitor-form').hidden = !state.model.fields.some(
     (field) =>
       field.semanticRole === 'workshop.local/title' ||

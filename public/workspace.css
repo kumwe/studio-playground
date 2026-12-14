@@ -304,34 +304,45 @@ textarea,
   }
 }
 
-/* Preserve the canvas height on phones. The browser scrolls focused controls
-   into view when the user tabs across a row. */
+/* Keep all four workspace sizes visible on a phone. The title and save
+   controls share the first row. */
 @container studio-frame (width < 39rem) {
   .contextual-header {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     min-inline-size: 0;
-    gap: 0.65rem;
-    padding: 0.35rem 0.55rem;
-    overflow-x: auto;
-    scrollbar-width: thin;
+    gap: 0.2rem 0.4rem;
+    padding: 0.28rem 0.45rem;
   }
-  .contextual-identity,
-  .contextual-actions,
-  .contextual-presentations,
+  .contextual-actions {
+    display: contents;
+  }
+  .contextual-presentations {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: space-evenly;
+    gap: 0;
+  }
+  .contextual-presentations button {
+    flex: 1 1 auto;
+  }
   .contextual-save-actions {
-    flex: none;
-    flex-wrap: nowrap;
+    grid-row: 1;
+    grid-column: 2;
+    justify-content: end;
+    max-inline-size: 48vw;
   }
   .contextual-identity h1 {
     font-size: 0.85rem;
-    white-space: nowrap;
   }
   .contextual-actions button,
   .contextual-mode-tabs button {
-    white-space: nowrap;
     min-block-size: 2rem;
-    padding: 0.28rem 0.5rem;
+    padding: 0.28rem 0.2rem;
+  }
+  .contextual-save-actions button {
+    padding-inline: 0.45rem;
   }
   .contextual-mode-tabs {
     padding: 0.32rem 0.55rem;
@@ -354,6 +365,13 @@ textarea,
     font-size: 0.75rem;
     white-space: nowrap;
   }
+  .canvas-toolbar {
+    flex-wrap: wrap;
+    padding-inline: 0.25rem;
+  }
+  .canvas-toolbar button {
+    padding-inline: 0.26rem;
+  }
   .canvas-toolbar .toolbar,
   .canvas-toolbar .viewport-switcher,
   .canvas-toolbar .command-palette-toggle {
@@ -364,5 +382,13 @@ textarea,
   .preview-status {
     font-size: 0.6875rem;
     padding-block: 0.2rem;
+  }
+}
+@container studio-workspace (width < 22rem) {
+  .canvas-toolbar .viewport-switcher {
+    flex-basis: 100%;
+  }
+  .canvas-toolbar .viewport-switcher button {
+    flex: 1 1 auto;
   }
 }

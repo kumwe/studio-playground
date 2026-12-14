@@ -26,6 +26,17 @@ test('mobile gallery keeps drafts separate across history, reset and file import
   await selected('blank');
   const box = await card('blank').boundingBox();
   assert.ok(box.x >= 0 && box.x + box.width <= 390);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 875 });
+    const header = editor.locator('.contextual-header');
+    const size = editor.getByRole('button', { name: 'Fullscreen', exact: true });
+    await size.waitFor();
+    assert.ok(await header.evaluate((element) => element.scrollWidth <= element.clientWidth));
+    const rect = await size.boundingBox();
+    assert.ok(rect.x >= 0 && rect.x + rect.width <= width);
+    const toolbar = editor.locator('.canvas-toolbar');
+    assert.ok(await toolbar.evaluate((element) => element.scrollWidth <= element.clientWidth));
+  }
   assert.deepEqual(JSON.parse(await draft()).state.blueprint.roots, []);
   const issue = await report();
   assert.equal(
