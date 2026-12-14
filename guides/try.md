@@ -30,9 +30,9 @@ To replace the illustration, select it on the page or focus **Image** in **Outli
 
 ## Add a block or pattern
 
-Select the first **Badge** in **Outline** and choose **Add block after**. Search for **Heading** and insert it. Select the new heading and open its details with **Right Arrow** to supply your own text.
-
-On a blank page, open **Blocks** and enter **Hero** in **Search blocks and patterns**. Choose **Hero** under **Patterns**. The heading, paragraph and button arrive together. **Undo** removes the whole pattern.
+1. [Start blank](https://studio.kumwe.net/?demo=blank) and choose **Hero** under **Start with a layout**. A heading, paragraph and button appear together. **Undo** removes the whole pattern. You can also start with **Feature grid** or **2 columns**.
+2. Open **Blocks** if the library is hidden. Enter **Heading** in **Search blocks and patterns**. Drag its tile onto the page and release it when the placement indicator appears. You can also click the tile or focus it and press Enter.
+3. Select the heading on the page to edit it. To insert another block immediately below it, use **Add after** and choose a block. Try **Undo** to reverse the insertion.
 
 ## Test a registration form
 
@@ -44,7 +44,7 @@ The playground builds this form from the Studio Model. **Use sample details** re
 
 ## Preview and reopen your draft
 
-Choose **Start PHP preview** on a compatible release. Change a title in **Content** and press Tab. Kumwe Producer renders the new heading locally without saving. **Stop PHP preview** leaves the draft editable. The separate [PHP demo](https://studio.kumwe.net/php/) always pairs matching versions of Studio and Producer.
+If **Start PHP preview** appears, choose it to render your draft with Kumwe Producer. Otherwise, download your draft first and open the [PHP demo](https://studio.kumwe.net/php/). It starts a separate session with matching versions of Studio and Producer. Choose **Start PHP preview**, change a title in **Content** and press Tab. The preview updates locally. **Stop PHP preview** leaves the draft editable.
 
 Open **Project files** and choose **Download project JSON**. To resume, choose **Import project JSON** and select your file. Import replaces the current draft. **Download save-intent JSON** describes a save request for an application. Only the project file reopens the workspace.
 
