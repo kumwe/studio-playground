@@ -108,3 +108,33 @@ test('website demos open in Studio and preserve both content and layout changes'
     });
   }
 });
+
+test('the homepage outline shows block edges and one contextual grip', async (t) => {
+  const { url, close } = await serve();
+  t.after(close);
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1600, height: 960 } });
+  await page.goto(url);
+  const outline = page.locator('#editor aside.outline');
+  const card = outline.locator('.outline-entry[data-node-id="home-product-core"]');
+  await card.waitFor();
+  const entries = outline.locator('.outline-entry');
+  const grips = outline.locator('.map-handle:visible');
+  assert.equal(await grips.count(), 0);
+  assert.ok(await entries.evaluateAll((rows) => rows.every((row) => {
+    const style = getComputedStyle(row);
+    return style.borderTopWidth === '1px' && style.borderTopColor !== 'rgba(0, 0, 0, 0)';
+  })));
+  const color = () => card.evaluate((row) => getComputedStyle(row).borderTopColor);
+  const idle = await color();
+  await card.hover();
+  await card.locator('.map-handle').waitFor();
+  assert.equal(await grips.count(), 1);
+  assert.notEqual(await color(), idle);
+  await page.locator('.preview-canvas-region[data-node-id="home-product-core"][data-hovered="true"]')
+    .waitFor({ state: 'attached' });
+  await page.mouse.move(0, 0);
+  await card.locator('.map-handle').waitFor({ state: 'hidden' });
+  assert.equal(await color(), idle);
+});
