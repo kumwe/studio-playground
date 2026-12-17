@@ -5,7 +5,7 @@
   --studio-primary: #354fc7;
   --studio-muted: #50607a;
   --studio-panel-width: clamp(18rem, 23vw, 22rem);
-  color: #172440;
+  color: #22314b;
   color-scheme: light;
   font:
     400 0.91rem/1.45 Inter,
@@ -110,12 +110,12 @@ input[type='file'] {
   min-block-size: 2.15rem;
   max-inline-size: 100%;
   background: white;
-  color: #243652;
+  color: #30415e;
   border: 1px solid #d3dbea;
   border-radius: 0.55rem;
   padding: 0.36rem 0.62rem;
   font-size: 0.815rem;
-  font-weight: 550;
+  font-weight: 475;
   overflow-wrap: anywhere;
 }
 
@@ -140,7 +140,7 @@ button[aria-expanded='true'] {
   color: white;
   background: var(--studio-primary);
   border-color: transparent;
-  font-weight: 650;
+  font-weight: 550;
 }
 
 :is(.contextual-mode-tab[aria-selected='true'], .add-blocks-toggle, .model-field-add):hover:not(
@@ -242,7 +242,7 @@ textarea,
   background: white;
   border: 1px solid var(--studio-border);
   border-radius: 0.3rem;
-  color: #344764;
+  color: #3b4e69;
 }
 
 .outline .map-row > .outline-entry:is([data-hovered='true'], :focus-visible, [aria-pressed='true']) {
