@@ -12,6 +12,12 @@
   container-type: inline-size;
   --studio-action-background: linear-gradient(115deg, #50d8ff, #31dac7);
   --studio-action-color: #001724;
+  /* Studio chooses the active tone and treatment at each breakpoint. */
+  --studio-badge-neutral: #cbd5e1;
+  --studio-badge-information: #48e3cd;
+  --studio-badge-warning: #ffd166;
+  --studio-badge-success: #78e79f;
+  --studio-badge-error: #ff918b;
 }
 /* An empty editor has no dark page content yet. */
 :host .canvas-page:empty {
@@ -68,21 +74,13 @@
 .canvas-page [data-studio-layout='stack'] {
   gap: clamp(1rem, 1.6cqi, 1.75rem);
 }
-.canvas-page :is([data-studio-block='badge'], [data-studio-block='label']) {
-  color: #48e3cd;
+.canvas-page :where([data-studio-block='badge'], [data-studio-block='label']) {
   font-size: clamp(0.85rem, 1.15cqi, 1.1rem);
   font-weight: 650;
   letter-spacing: 0.08em;
 }
-.canvas-page [data-studio-block='badge'] span {
-  color: inherit;
-  background: none;
-  padding: 0;
-  border: 0;
-}
-.canvas-page [data-studio-block='label'] {
+.canvas-page :where([data-studio-block='label']) {
   letter-spacing: 0.01em;
-  color: #90acc4;
 }
 .canvas-page a {
   color: #50d8ff;
@@ -100,8 +98,7 @@
   border-radius: 2em;
 }
 .canvas-page
-  [data-studio-node$='-actions']
-  [data-studio-block='call-to-action']:nth-child(2)
+  :where([data-studio-node$='-actions'] [data-studio-block='call-to-action']:nth-child(2))
   [data-studio-part='action'] {
   color: white;
   border-color: #375675;
