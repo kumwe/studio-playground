@@ -74,6 +74,8 @@ The [PHP build](php/build.mjs) checks JoomEngine and Producer against pinned has
 
 The [workflow](.github/workflows/pages.yml) builds and tests pull requests with read-only access. Only the deployment job can publish. A push to `main` or a manual run on `main` builds and deploys a tested site. The scheduled job checks both release channels once a day at 04:13 in Windhoek (02:13 UTC). GitHub may delay scheduled jobs. No cross-repository secret, commit to Studio or npm publishing permission is needed.
 
+Each build attempt uploads a uniquely named Pages artifact. If only deployment failed, retry the deployment job to reuse the tested build. To pick up a newer Studio release immediately, choose **Run workflow** on `main` in [Studio playground and guides](https://github.com/kumwe/studio-playground/actions/workflows/pages.yml). This also recovers older runs that uploaded multiple artifacts named `github-pages`.
+
 If either release changes, both channels are rebuilt and checked before a single deployment. If a release is incomplete, a checksum differs, a browser test fails or the poll cannot read a valid deployed record, the previous deployment remains in place. Investigate the failed check before using **Run workflow** on `main`. To recover a regression in the playground itself, revert the offending change through a PR. GitHub can [disable schedules after 60 days of inactivity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). Re-enable the workflow and run it once on `main` to catch up.
 
 The playground source is [Apache-2.0](LICENSE). Downloaded components retain their respective licenses.
