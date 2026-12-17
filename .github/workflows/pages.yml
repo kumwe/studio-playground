@@ -25,7 +25,12 @@ jobs:
       (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Pages searches the entire run, including uploads from previous attempts.
+    # A deployment-only retry must reuse the name from the successful build.
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
     outputs:
+      pages_artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
       pages_artifact: ${{ steps.upload.outcome }}
     steps:
       - name: Check out the playground
@@ -81,6 +86,7 @@ jobs:
           steps.verify.outcome == 'success'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: dist
 
   deploy:
@@ -101,3 +107,5 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.build.outputs.pages_artifact_name }}
