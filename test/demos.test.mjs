@@ -138,3 +138,48 @@ test('the homepage outline shows block edges and one contextual grip', async (t)
   await grid.locator('.map-handle').waitFor({ state: 'hidden' });
   assert.equal(await color(), idle);
 });
+
+test('the home theme preserves Studio badge outlines, padding and tone colors', async (t) => {
+  const { url, close } = await serve();
+  t.after(close);
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1600, height: 960 } });
+  await page.goto(url + '?demo=home');
+  const editor = page.locator('#editor kumwe-studio-standalone');
+  const badge = editor.locator('.canvas-page [data-studio-node="home-eyebrow"] [data-studio-badge]');
+  await badge.waitFor();
+  assert.equal(await badge.textContent(), 'ONE CORE · EVERY SURFACE');
+  const palette = await badge.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return ['neutral', 'information', 'warning', 'success', 'error'].map((tone) =>
+      style.getPropertyValue('--studio-badge-' + tone).trim(),
+    );
+  });
+  assert.equal(new Set(palette).size, 5);
+  assert.ok(palette.every((color) => /^#[a-f0-9]{6}$/i.test(color)));
+
+  // Import the same badge with a different authored appearance. A theme reset
+  // used to hide the border and remove all spacing even when the markup changed.
+  await editor.evaluate((runtime) => {
+    const project = JSON.parse(runtime.exportProjectJson());
+    const hero = project.state.blueprint.roots[0].slots.content[0].slots.items[0];
+    const eyebrow = hero.slots.items.find((node) => node.id === 'home-eyebrow');
+    eyebrow.properties.appearance = 'outline';
+    eyebrow.properties.tone = 'warning';
+    runtime.importProjectJson(project);
+  });
+  await editor
+    .locator('[data-studio-node="home-eyebrow"] [data-studio-badge="outline"][data-studio-tone="warning"]')
+    .waitFor();
+  const presentation = await badge.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      border: style.borderTopStyle,
+      inset: parseFloat(style.paddingInlineStart),
+      width: parseFloat(style.borderTopWidth),
+    };
+  });
+  assert.equal(presentation.border, 'solid');
+  assert.ok(presentation.inset > 0 && presentation.width >= 1);
+});
