@@ -24,6 +24,10 @@ test('replace an illustration through Studio and reopen its portable reference',
   assert.match(await image.getAttribute('src'), /home-connected-design\.webp$/);
   // Actual pointer input on the canvas reaches the editor's selection overlay.
   await editor.locator('rect[data-node-id="home-hero-image"]').click();
+  // Newer editors show a compact selection first. Older channels keep search visible.
+  const replace = editor.getByRole('button', { name: 'Replace media', exact: true });
+  await replace.first().waitFor();
+  if (!(await editor.getByLabel('Search media', { exact: true }).isVisible())) await replace.click();
   await editor.getByLabel('Search media', { exact: true }).fill('studio workspace');
   await editor.getByRole('button', { name: 'Search media library' }).click();
   const tile = editor.getByRole('button', { name: 'Select ' + replacement + '.webp (image)' });

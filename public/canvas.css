@@ -10,6 +10,8 @@
   padding: 0;
   margin: 0;
   container-type: inline-size;
+  --studio-action-background: linear-gradient(115deg, #50d8ff, #31dac7);
+  --studio-action-color: #001724;
 }
 /* An empty editor has no dark page content yet. */
 :host .canvas-page:empty {
@@ -48,12 +50,12 @@
   gap: clamp(1rem, 2.3cqi, 2.5rem);
   border-bottom: 1px solid #173049;
 }
-.canvas-page > [data-studio-block='section']:first-child {
+.canvas-page > [data-studio-block='section']:first-child:not([data-studio-inverse='true']) {
   background:
     radial-gradient(ellipse at 80% 40%, #06365177, transparent 67%),
     linear-gradient(120deg, #031526, #020713 65%);
 }
-.canvas-page > [data-studio-block='section']:nth-child(even) {
+.canvas-page > [data-studio-block='section']:nth-child(even):not([data-studio-inverse='true']) {
   background: #071426;
 }
 .canvas-page [data-studio-layout='columns'] {
@@ -85,12 +87,12 @@
 .canvas-page a {
   color: #50d8ff;
 }
-.canvas-page [data-studio-part='action'] {
+.canvas-page :where(a, span)[data-studio-part='action'] {
   display: inline-block;
   text-decoration: none;
   text-align: center;
-  background: linear-gradient(115deg, #50d8ff, #31dac7);
-  color: #001724;
+  background: var(--studio-action-background);
+  color: var(--studio-action-color);
   font-size: clamp(1rem, 1.3cqi, 1.35rem);
   font-weight: 680;
   border: 1px solid transparent;
@@ -134,11 +136,22 @@
   font-size: 1rem;
   font-weight: 600;
 }
+.canvas-page [data-studio-block='card']:not([data-studio-padding]) {
+  padding: var(--studio-card-padding);
+}
 .canvas-page [data-studio-block='card'] {
-  border: 1px solid #1b4058;
-  padding: 1.8em 1.3em;
-  background: #09182a;
+  --studio-card-padding: 1.8em 1.3em;
+  --studio-card-border: 1px solid #37617a;
+  --studio-card-bordered: #09182a;
+  --studio-card-elevated: #102941;
+  --studio-card-shadow:
+    0 0.75rem 1.6rem rgb(0 0 0 / 42%),
+    inset 0 1px 0 rgb(255 255 255 / 8%);
   border-radius: 1.3rem;
+}
+.canvas-page [data-studio-block='card']:not([data-studio-card]):has([data-studio-icon^='card-']:empty) {
+  border: var(--studio-card-border);
+  background: var(--studio-card-bordered);
 }
 .canvas-page [data-studio-block='card'] article {
   padding: 0;
@@ -149,32 +162,60 @@
   display: grid;
   gap: 0.8em;
 }
+.canvas-page [data-studio-block='card'] > article img[data-studio-part='media'] {
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: 0.6rem;
+}
+.canvas-page [data-studio-block='card'] > article > [data-studio-part='action']:empty {
+  display: none;
+}
 .canvas-page [data-studio-block='card'] :is(p, [data-studio-part='action']) {
   font-size: 1em;
 }
-.canvas-page [data-studio-block='card'] [data-studio-part='action'] {
+.canvas-page [data-studio-block='card'] [data-studio-block='call-to-action'] {
+  color: #50d8ff;
+  text-align: center;
+}
+.canvas-page [data-studio-block='card'] :where(a, span)[data-studio-part='action'] {
+  text-align: center;
   padding: 0;
   background: none;
   color: #50d8ff;
 }
-.canvas-page [data-studio-node^='home-product-'] article::before {
-  content: '';
-  width: 3rem;
-  height: 3rem;
+.canvas-page [data-studio-icon^='card-'] {
   display: block;
-  background: var(--product) center/contain no-repeat;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  color: #31dac7;
 }
-.canvas-page [data-studio-node='home-product-core'] {
-  --product: url(/brand/product-core.svg);
+.canvas-page [data-studio-icon='card-puzzle'] {
+  color: #a780ff;
 }
-.canvas-page [data-studio-node='home-product-clients'] {
-  --product: url(/brand/product-clients.svg);
+.canvas-page [data-studio-icon^='card-'] svg {
+  inline-size: 100%;
+  block-size: 100%;
+  stroke-width: 1;
 }
-.canvas-page [data-studio-node='home-product-studio'] {
-  --product: url(/brand/product-studio.svg);
+/* Earlier release channels emit an empty named icon inside the action row.
+   Use the same saved name, even after a card is duplicated or moved. */
+.canvas-page article > [data-studio-part='action']:has(> [data-studio-block='icon']:first-child > [data-studio-icon^='card-']:empty) {
+  display: contents;
 }
-.canvas-page [data-studio-node='home-product-extension'] {
-  --product: url(/brand/product-extension.svg);
+.canvas-page article > [data-studio-part='action'] > [data-studio-block='icon']:first-child:has(> [data-studio-icon^='card-']:empty) {
+  order: -1;
+}
+.canvas-page [data-studio-icon='card-boxes']:empty {
+  background: url(/brand/product-core.svg) center/contain no-repeat;
+}
+.canvas-page [data-studio-icon='card-code']:empty {
+  background: url(/brand/product-clients.svg) center/contain no-repeat;
+}
+.canvas-page [data-studio-icon='card-cube']:empty {
+  background: url(/brand/product-studio.svg) center/contain no-repeat;
+}
+.canvas-page [data-studio-icon='card-puzzle']:empty {
+  background: url(/brand/product-extension.svg) center/contain no-repeat;
 }
 .canvas-page [data-studio-block='navigation'] ul {
   display: flex;

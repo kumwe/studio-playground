@@ -74,11 +74,18 @@ export function mediaStyles(media) {
       white-space: normal;
       font-size: .78rem;
     }
-    ${gallery} > button[aria-label^="Select "]::before {
+    ${gallery} > button[aria-label^="Select "]::before,
+    .studio-media-control [data-media-asset]::before {
       content: '';
+      display: block;
       aspect-ratio: 3/2;
       background: #111a31 var(--kumwe-thumbnail) center / contain no-repeat;
       border-radius: .25rem;
+    }
+    .studio-media-control [data-media-asset]::before {
+      max-block-size: 10rem;
+      margin: 0 auto .4rem;
+      max-inline-size: 100%;
     }
     ${gallery} > input[type=file]:disabled { display: none; }
     .studio-media-control :is(input, button, select) { min-inline-size: 0; }
@@ -91,7 +98,7 @@ export function mediaStyles(media) {
     if (!/^[a-z0-9-]+$/u.test(id) || !/^\/(?:[\w-]+\/)*brand\/[a-z0-9-]+\.webp$/u.test(src))
       continue;
     css.push(
-      `${gallery} > button[aria-label="Select ${id}.webp (image)"]{--kumwe-thumbnail:url("${src}")}`,
+      `${gallery} > button[aria-label="Select ${id}.webp (image)"],.studio-media-control [data-media-asset="${id}"]{--kumwe-thumbnail:url("${src}")}`,
     );
   }
   return css.join('\n');

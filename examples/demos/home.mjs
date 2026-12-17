@@ -20,13 +20,21 @@ import {
 const website = 'https://www.kumwe.net';
 const github = 'https://github.com/kumwe';
 
+// Use real Studio icons so the picker, duplication and export share one value.
+const symbols = { core: 'card-boxes', studio: 'card-cube', extension: 'card-puzzle', clients: 'card-code' };
+
 function product(id, title, summary, action, path) {
   return block(
     'home-product-' + id,
     'card',
     { title, summary: rich(summary) },
     { appearance: 'bordered' },
-    { actions: [button('home-link-' + id, action, website + path, 'link')] },
+    {
+      actions: [
+        block('home-icon-' + id, 'icon', {}, { decorative: true, name: symbols[id] }),
+        button('home-link-' + id, action, website + path, 'link'),
+      ],
+    },
   );
 }
 
