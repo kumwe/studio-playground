@@ -6,6 +6,7 @@ import {
   StudioAuthoringControlRegistry,
 } from './studio.js';
 import { mountForm } from './form.js';
+import { connectSite } from './site-style.js';
 import { createControls, mediaStyles } from './controls.js';
 /* playground-data */
 
@@ -297,6 +298,7 @@ async function show(id, reset = false) {
     }
     current = id;
     updateGallery(id);
+    updateSitePages(id);
     find('sample').textContent = id === 'tour' ? 'Restore tour' : 'Reset demo';
     find('loading').hidden = true;
   } finally {
@@ -318,6 +320,7 @@ find('project').addEventListener('toggle', () => {
 find('files').addEventListener('click', () => {
   const visible = editor.toggleAttribute('project-files');
   find('files').setAttribute('aria-expanded', String(visible));
+  find('site-options').hidden = !visible || !('siteStyle' in editor);
   closeForm();
 });
 find('visitor-form').addEventListener('click', () => {
@@ -328,7 +331,7 @@ find('visitor-form').addEventListener('click', () => {
   const php = find('php-toggle');
   if (php?.getAttribute('aria-pressed') === 'true') php.click();
   if (php) php.hidden = true;
-  mountForm(find('form-view'), editor.project);
+  mountForm(find('form-view'), editor.project, editor.siteStyle);
   find('form-view').hidden = false;
   document.querySelector('.workspace').hidden = true;
   find('visitor-form').textContent = 'Back to editor';
@@ -336,19 +339,25 @@ find('visitor-form').addEventListener('click', () => {
   guide();
 });
 find('sample').addEventListener('click', () => show(current, true));
-for (const a of document.querySelectorAll('[data-demo]')) {
-  a.addEventListener('click', async (event) => {
+const pages = [...document.querySelectorAll('.examples [data-demo]')];
+async function selectPage(page) {
+  if (page.dataset.demo === current || opening) return;
+  await show(page.dataset.demo);
+  history.pushState(null, '', page.href);
+}
+const updateSitePages = connectSite(editor, new URL(site.base, document.baseURI), pages, selectPage);
+for (const a of pages) {
+  a.addEventListener('click', (event) => {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();
-    if (a.dataset.demo === current || opening) return;
-    await show(a.dataset.demo);
-    history.pushState(null, '', a.href);
+    selectPage(a);
   });
 }
 window.addEventListener('popstate', () => show(requested()));
 window.addEventListener('beforeunload', (event) => {
-  if ([...drafts.values()].some((d) => d.dirty)) {
+  const styleInTab = !find('remember-site').checked && Object.keys(editor.siteStyle ?? {}).length;
+  if (styleInTab || [...drafts.values()].some((d) => d.dirty)) {
     event.preventDefault();
     event.returnValue = true;
   }

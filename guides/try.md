@@ -20,6 +20,22 @@
 
 **Model** defines which fields are available. **Content** supplies their values for this page. **Blueprint** arranges blocks and connects them to those fields. You can also edit a block's own text directly. In **Outline**, focus the first **Badge**, press **Right Arrow** and change its label. Choose **Back** to return to the outline.
 
+## Style every example
+
+If you see **Website** in the editor, the loaded Studio version supports a shared site style. Older channels, including the pinned PHP demo, keep their original appearance.
+
+1. Open **Website → Style → Typography** on the Kumwe homepage. Choose **H1**, expand **Default** and pick **Urbanist**. Select another colour or try a **Line** decoration.
+2. Open **Website → Pages** and select **Studio page**. Its headline uses the same defaults. Choose **Edit headline** to change the words while keeping the font and the connection to Content.
+3. Set a **Secondary** font for H1. Select a single heading and choose **Secondary** under its text settings. Changing the default now leaves that heading alone. Change the secondary font to update every H1 linked to it.
+4. Set **H2** or **Body** independently. Use **Page styles** only for exceptions on the current page. A block's own choices take priority over its page.
+5. Use **Layout** for the shared header, footer and width. Add links in **Menus**. Set the menu position in **Layout**, then check **Mobile**. Use **Style** for buttons, cards, form fields, navigation, links, spacing and animation defaults. Open **Workshop → Try form** to see your form and button choices on real controls.
+
+Each example still has its own draft. Resetting a demo or importing a project leaves the shared style in place. Use **Website → Settings** to download, import or reset the site style separately. Keep both JSON files to reopen a page with its site design.
+
+By default the style lasts for this tab session. To keep it through reloads, choose **Project files → Remember site style on this device**. This stores the style, including header, footer and menu links, in this browser for this playground. It does not store your projects or publish anything. Clear the checkbox to remove the saved copy and keep editing in this tab.
+
+The playground serves ten open font families locally. System fonts such as Georgia and Times New Roman depend on your device. Your browser will substitute an available font when a family or weight is missing.
+
 ## Move an image or a card
 
 1. In **Blueprint**, open **Outline** and select the first **Image** under the first **Columns** block.

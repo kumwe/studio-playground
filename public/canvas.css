@@ -56,12 +56,12 @@
   gap: clamp(1rem, 2.3cqi, 2.5rem);
   border-bottom: 1px solid #173049;
 }
-.canvas-page > [data-studio-block='section']:first-child:not([data-studio-inverse='true']) {
+.canvas-page > :where([data-studio-block='section']:nth-child(1 of [data-studio-block]):not([data-studio-inverse='true'])) {
   background:
     radial-gradient(ellipse at 80% 40%, #06365177, transparent 67%),
     linear-gradient(120deg, #031526, #020713 65%);
 }
-.canvas-page > [data-studio-block='section']:nth-child(even):not([data-studio-inverse='true']) {
+.canvas-page > :where([data-studio-block='section']:nth-child(even of [data-studio-block]):not([data-studio-inverse='true'])) {
   background: #071426;
 }
 .canvas-page [data-studio-layout='columns'] {
