@@ -1,7 +1,7 @@
 // Site style is separate from project files. Only Studio's validated, detached
 // profile may be remembered. An imported project never opts into persistence.
 export function connectSite(editor, base, pages, selectPage) {
-  if (!('siteStyle' in editor)) return () => {};
+  if (!('siteStyle' in editor)) return { showPage() {}, reset() {}, hasChanges: () => false };
   const document = editor.ownerDocument;
   const fonts = document.createElement('link');
   fonts.rel = 'stylesheet';
@@ -25,11 +25,13 @@ export function connectSite(editor, base, pages, selectPage) {
   const remember = document.getElementById('remember-site');
   const status = document.getElementById('site-status');
   let storage;
+  let remembered = false;
   remember.checked = false;
   try {
     storage = document.defaultView.localStorage;
     const saved = storage.getItem(key);
     if (saved !== null) {
+      remembered = true;
       if (saved.length > 524288) throw new RangeError('Site profile is too large.');
       editor.siteStyle = JSON.parse(saved);
       remember.checked = true;
@@ -44,6 +46,7 @@ export function connectSite(editor, base, pages, selectPage) {
   function save() {
     try {
       storage.setItem(key, JSON.stringify(editor.siteStyle));
+      remembered = true;
       status.textContent = '';
     } catch {
       remember.checked = false;
@@ -51,24 +54,41 @@ export function connectSite(editor, base, pages, selectPage) {
     }
   }
 
-  remember.addEventListener('change', () => {
-    if (remember.checked) {
-      save();
-      return;
-    }
+  function forget(reset = false) {
+    if (!storage) return;
     try {
       storage.removeItem(key);
+      remembered = false;
       status.textContent = '';
     } catch {
-      remember.checked = true;
-      status.textContent = 'Could not remove the saved style. Check your browser storage settings.';
+      remember.checked = !reset;
+      status.textContent = reset
+        ? 'Reset in this tab. The saved design could return on reload. Check your browser storage settings.'
+        : 'Could not remove the saved style. Check your browser storage settings.';
     }
+  }
+
+  remember.addEventListener('change', () => {
+    if (remember.checked) save();
+    else forget();
   });
   editor.addEventListener('studio-site-style-change', () => {
     if (remember.checked) save();
   });
-  // Studio already offers Edit current page. Only list the other destinations.
-  return (current) => {
-    editor.sitePages = catalogue.filter((page) => page.id !== current);
+  return {
+    showPage(current) {
+      // Studio already offers Edit current page. Only list the other destinations.
+      editor.sitePages = catalogue.filter((page) => page.id !== current);
+    },
+    hasChanges() {
+      return remembered || Object.keys(editor.siteStyle).length > 0;
+    },
+    reset() {
+      // Replace the accepted style to discard both undo and redo history.
+      // Revoke persistence first, even if a previous save failed.
+      remember.checked = false;
+      editor.siteStyle = {};
+      forget(true);
+    },
   };
 }

@@ -1,10 +1,10 @@
 # Kumwe Studio playground
 
-Open [studio.kumwe.net](https://studio.kumwe.net/) to try the released [Kumwe Studio](https://github.com/kumwe/studio) editor without signing in. Choose **Edit headline**, type a new title and select **Back to page**. Select the illustration on the page to replace it. For a new page, [start blank](https://studio.kumwe.net/?demo=blank) and choose **Hero**, **Feature grid** or **2 columns**. Drag a block from the illustrated library onto the page, or select its tile to insert it.
+Open [studio.kumwe.net](https://studio.kumwe.net/) to try the released [Kumwe Studio](https://github.com/kumwe/studio) editor without signing in. Open **Content**, change **Page title** and return to **Blueprint**. Select the illustration on the page to replace it. For a new page, [start blank](https://studio.kumwe.net/?demo=blank) and choose **Hero**, **Feature grid** or **2 columns**. Drag a block from the illustrated library onto the page, or select its tile to insert it.
 
 To try PHP in your browser, open the [PHP demo](https://studio.kumwe.net/php/) and choose **Start PHP preview**. [Kumwe Producer](https://github.com/kumwe/producer) renders edits in that tab. Download your current project before switching. The main editor offers the same preview button only when its Studio version matches Producer’s.
 
-Switch between examples without leaving this tab. Use **Project files → Download project JSON** to keep a draft before following other links or reloading. **Download starter** below the editor provides a self-contained editor and matching notices. Extract it and serve it over HTTP. The Windhoek walking tour opens automatically. Import the bundled `tour.json` to restore the original.
+Switch between examples without leaving this tab. **Reset demo** restores all examples, clears the shared website design and removes its remembered copy on this device. Use **Project files → Download project JSON** to keep a draft before following other links or reloading. **Download starter** below the editor provides a self-contained editor and matching notices. Extract it and serve it over HTTP. The Windhoek walking tour opens automatically. Import the bundled `tour.json` to restore the original.
 
 ## Open an example
 

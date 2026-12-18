@@ -234,12 +234,11 @@ function editor(path, d) {
   const page = `<h1 class="visually-hidden">${lab ? 'PHP demo' : 'Page playground'}</h1>
  ${lab ? labIntro : ''}
  <div class="toolbar">
- <button id="headline" type="button" class="primary" aria-controls="editor" hidden>Edit headline</button>
  <p id="feedback" role="status">Choose an example to edit.</p>
  <div class="actions">
  <button id="visitor-form" type="button" aria-controls="form-view" aria-expanded="false" class="primary" hidden>Try form</button>
  <button id="files" type="button" aria-expanded="false" aria-controls="editor site-options">Project files</button>
- <button id="sample" type="button">Reset demo</button>
+ <button id="sample" type="button" title="Restore all example pages and website settings" disabled>Reset demo</button>
  ${compatible ? toggle : ''}
  </div></div>
  <div id="site-options" hidden>

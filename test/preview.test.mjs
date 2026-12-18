@@ -77,7 +77,7 @@ test(
     await rendered(resumed);
 
     await t.test(
-      'active PHP follows consecutive file imports, Start blank and Restore tour',
+      'active PHP follows consecutive file imports, Start blank and Reset demo',
       async () => {
         const project = await editor.evaluate((runtime) => JSON.parse(runtime.exportProjectJson()));
         const file = editor.locator('input[type="file"][accept=".json,application/json"]');
@@ -100,7 +100,7 @@ test(
         assert.equal(await stop.getAttribute('aria-pressed'), 'true');
         await page.locator('[data-demo=tour]').click();
         await rendered('Second imported walk');
-        await page.getByRole('button', { name: 'Restore tour', exact: true }).click();
+        await page.getByRole('button', { name: 'Reset demo', exact: true }).click();
         await rendered(before.entry.values.title);
       },
     );
