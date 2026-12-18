@@ -16,6 +16,12 @@ Switch between examples without leaving this tab. Use **Project files → Downlo
 
 [The demo inventory](https://studio.kumwe.net/demos.json) records the links and source revision for the artwork. The [asset builder](brand.mjs) verifies a pinned website archive before copying its images and license notices. Only identifiers from this catalogue resolve. No project supplies arbitrary image URLs. The playground adds a host stylesheet to the editing surface, so the local editor and PHP preview can show the same brand.
 
+## Share a style across examples
+
+On Studio versions offering **Website**, choose **Style → Typography** and set the H1 default. Use **Pages** to move to another example and see the same design on different content. **Settings** manages site style JSON separately from project files. **Project files → Remember site style on this device** opts into browser storage for the shared profile alone. The [walkthrough](guides/try.md#style-every-example) covers defaults, page exceptions and block choices.
+
+The [font builder](fonts.mjs) packages ten open font families from locked Fontsource packages. The live editor and extracted starters serve these assets from their own origin. No visitor-supplied font URLs or third-party font requests are needed. The PHP demo uses its pinned Studio release and original styling.
+
 ## Find the right guide
 
 | Goal                                                        | Start here                                                                          |

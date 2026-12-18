@@ -70,7 +70,33 @@ function makeControl(field) {
   return control;
 }
 
-export function mountForm(element, project) {
+// The workshop form is host-rendered. Project values never reach style APIs.
+// Map the same bounded control and button settings as Studio's site renderer.
+function styleControl(control, surface) {
+  if (!surface) return;
+  const { style } = control;
+  for (const property of ['color', 'background']) {
+    if (/^#[0-9a-f]{6}$/iu.test(surface[property])) style[property] = surface[property];
+  }
+  if (Number.isInteger(surface.radius)) style.borderRadius = surface.radius + 'px';
+  const width = Number.isInteger(surface.borderWidth) ? surface.borderWidth : undefined;
+  const line = /^#[0-9a-f]{6}$/iu.test(surface.borderColor) ? surface.borderColor : undefined;
+  const border = ['solid', 'dashed', 'dotted'].includes(surface.borderStyle)
+    ? surface.borderStyle
+    : undefined;
+  if (width !== undefined || line || border)
+    style.border = (width ?? 1) + 'px ' + (border ?? 'solid') + ' ' + (line ?? 'currentColor');
+  if (['none', 'uppercase', 'lowercase', 'capitalize'].includes(surface.transform))
+    style.textTransform = surface.transform;
+  if (['start', 'center', 'end'].includes(surface.align)) style.textAlign = surface.align;
+  if (Number.isFinite(surface.letterSpacing)) style.letterSpacing = surface.letterSpacing + 'px';
+  if (Number.isInteger(surface.padding)) style.padding = surface.padding + 'px';
+  if (surface.shadow === 'none') style.boxShadow = 'none';
+  if (surface.shadow === 'soft') style.boxShadow = '0 4px 16px #0002';
+  if (surface.shadow === 'strong') style.boxShadow = '0 10px 32px #0005';
+}
+
+export function mountForm(element, project, siteStyle) {
   const { model, entry } = project.state;
   const copy = (key, fallback) =>
     typeof entry.values[key] === 'string' && entry.values[key].trim()
@@ -115,6 +141,7 @@ export function mountForm(element, project) {
     if (field.authoring?.width === 'half') label.classList.add('workshop-half');
     label.append(node('span', '', caption + (field.required ? ' *' : '')), control);
     if (control.type === 'checkbox') label.classList.add('workshop-toggle');
+    else styleControl(control, siteStyle?.form);
     grid.append(label);
   }
 
@@ -122,6 +149,8 @@ export function mountForm(element, project) {
   sample.type = 'button';
   const check = node('button', 'workshop-check', copy('action', 'Check my registration'));
   check.type = 'submit';
+  styleControl(check, siteStyle?.button);
+  styleControl(sample, siteStyle?.button);
   const feedback = node('p', 'workshop-status');
   feedback.setAttribute('role', 'status');
   const actions = node('div', 'workshop-actions');

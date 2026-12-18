@@ -354,6 +354,26 @@ details,
   margin: 1rem 0 0;
   padding: 0.8rem 1rem;
 }
+#site-options {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+#site-options input {
+  vertical-align: middle;
+  accent-color: var(--accent);
+}
+#site-options span {
+  color: var(--muted);
+}
+#site-status:not(:empty),
 #php-message:not(:empty) {
   margin-bottom: 0.75rem;
 }

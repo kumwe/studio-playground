@@ -16,6 +16,7 @@ import { home } from './examples/demos/home.mjs';
 import { studio } from './examples/demos/studio.mjs';
 import { contact } from './examples/demos/contact.mjs';
 import { buildPhp } from './php/build.mjs';
+import { buildFonts } from './fonts.mjs';
 
 const root = import.meta.dirname;
 const dist = join(root, 'dist');
@@ -69,6 +70,7 @@ const demos = [
 rmSync(dist, { recursive: true, force: true });
 put('.nojekyll', '');
 const brandNotices = buildBrand(dist);
+const fontNotices = buildFonts(put);
 put('form.css', read('public/form.css'));
 const theme = read('public/canvas.css');
 const ui = read('public/workspace.css');
@@ -113,6 +115,7 @@ function clientModule(file) {
 }
 const formModule = clientModule('form');
 const controlModule = clientModule('controls');
+const siteModule = clientModule('site-style');
 
 function shell(title, base, current, body, extra = '', lab = false, gallery = '') {
   const policy = [
@@ -189,6 +192,7 @@ function editor(path, d) {
   const program = read('public/editor.js')
     .replace("'./form.js'", JSON.stringify(base + formModule))
     .replace("'./controls.js'", JSON.stringify(base + controlModule))
+    .replace("'./site-style.js'", JSON.stringify(base + siteModule))
     .replace(
       '/* playground-data */',
       () =>
@@ -234,10 +238,15 @@ function editor(path, d) {
  <p id="feedback" role="status">Choose an example to edit.</p>
  <div class="actions">
  <button id="visitor-form" type="button" aria-controls="form-view" aria-expanded="false" class="primary" hidden>Try form</button>
- <button id="files" type="button" aria-expanded="false" aria-controls="editor">Project files</button>
+ <button id="files" type="button" aria-expanded="false" aria-controls="editor site-options">Project files</button>
  <button id="sample" type="button">Reset demo</button>
  ${compatible ? toggle : ''}
  </div></div>
+ <div id="site-options" hidden>
+ <label><input id="remember-site" type="checkbox" autocomplete="off"> Remember site style on this device</label>
+ <span>All examples share one style, including the header, footer and menu. Page content stays in this tab.</span>
+ </div>
+ <p id="site-status" role="status"></p>
  <section id="form-view" hidden></section>
  <noscript>Enable JavaScript to edit. The guides and example public page work without it.</noscript>
  <p id="loading">Opening the local editor… If it stays closed, reload the page or ${link(base + 'guides/try/', 'read the walkthrough')}.</p>
@@ -273,6 +282,7 @@ function editor(path, d) {
 
 function starter(path, d) {
   const directory = join(dist, path, 'starter');
+  cpSync(join(dist, 'fonts'), join(directory, 'fonts'), { recursive: true });
   const js = `import { mountStudio, StudioAuthoringControlRegistry } from './${d.entry}';
 const { element } = await mountStudio('#studio');
 element.importProjectJson(${JSON.stringify(d.tour)});
@@ -284,8 +294,9 @@ element.contextualElement.authoringControlRegistry = new StudioAuthoringControlR
   put(
     path + 'starter/index.html',
     `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; require-trusted-types-for 'script'; trusted-types lit-html; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; require-trusted-types-for 'script'; trusted-types lit-html; base-uri 'none'; form-action 'none'">
 <title>Kumwe Studio ${d.version}</title>
+<link rel="stylesheet" href="./fonts/faces.css">
 <link rel="modulepreload" href="./${d.entry}" crossorigin="anonymous" integrity="${sri(d.files.get(d.entry))}">
 <div id="studio"></div><script type="module" src="./editor.js" crossorigin="anonymous" integrity="${sri(js)}"></script></html>\n`,
   );
@@ -311,7 +322,7 @@ editor('', active);
 editor('latest/', releases.get(latest.version));
 if (stable) editor('stable/', active);
 editor('php/', releases.get(producerStudio));
-const licenses = [brandNotices, 'Kumwe Studio playground\n\n' + read('LICENSE')];
+const licenses = [brandNotices, fontNotices, 'Kumwe Studio playground\n\n' + read('LICENSE')];
 for (const d of releases.values()) {
   for (const [name, bytes] of d.files)
     if (

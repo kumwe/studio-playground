@@ -11,6 +11,16 @@
     "changed": "node changed.mjs"
   },
   "devDependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/merriweather": "5.3.1",
+    "@fontsource-variable/montserrat": "5.3.1",
+    "@fontsource-variable/nunito": "5.3.1",
+    "@fontsource-variable/open-sans": "5.3.1",
+    "@fontsource-variable/raleway": "5.3.1",
+    "@fontsource-variable/roboto": "5.3.1",
+    "@fontsource-variable/urbanist": "5.3.1",
+    "@fontsource/lato": "5.3.1",
+    "@fontsource/poppins": "5.3.1",
     "marked": "18.4.1",
     "playwright": "1.65.2",
     "semver": "7.7.4"
