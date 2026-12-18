@@ -14,8 +14,8 @@
 
 ## Edit the homepage
 
-1. Choose **Edit headline**. Studio opens **Content** and selects **Page title**. Type **Build with Kumwe** and press Tab. You can also change the paragraph under **Introduction**.
-2. Choose **Back to page** to return to **Blueprint**. Look for your new heading near the meerkat. On a phone the image appears below the text.
+1. Open **Content** and select **Page title**. Type **Build with Kumwe** and press Tab. You can also change the paragraph under **Introduction**.
+2. Choose **Blueprint**. Look for your new heading near the meerkat. On a phone the image appears below the text.
 3. Try **Mobile**, **Tablet** and **Desktop**. Watch how the image and product cards change position as the page narrows.
 
 **Model** defines which fields are available. **Content** supplies their values for this page. **Blueprint** arranges blocks and connects them to those fields. You can also edit a block's own text directly. In **Outline**, focus the first **Badge**, press **Right Arrow** and change its label. Choose **Back** to return to the outline.
@@ -25,12 +25,18 @@
 If you see **Website** in the editor, the loaded Studio version supports a shared site style. Older channels, including the pinned PHP demo, keep their original appearance.
 
 1. Open **Website → Style → Typography** on the Kumwe homepage. Choose **H1**, expand **Default** and pick **Urbanist**. Select another colour or try a **Line** decoration.
-2. Open **Website → Pages** and select **Studio page**. Its headline uses the same defaults. Choose **Edit headline** to change the words while keeping the font and the connection to Content.
+2. Open **Website → Pages** and select **Studio page**. Its headline uses the same defaults. Change **Page title** in **Content** and return to **Blueprint**. The new words keep the shared font.
 3. Set a **Secondary** font for H1. Select a single heading and choose **Secondary** under its text settings. Changing the default now leaves that heading alone. Change the secondary font to update every H1 linked to it.
 4. Set **H2** or **Body** independently. Use **Page styles** only for exceptions on the current page. A block's own choices take priority over its page.
 5. Use **Layout** for the shared header, footer and width. Add links in **Menus**. Set the menu position in **Layout**, then check **Mobile**. Use **Style** for buttons, cards, form fields, navigation, links, spacing and animation defaults. Open **Workshop → Try form** to see your form and button choices on real controls.
 
-Each example still has its own draft. Resetting a demo or importing a project leaves the shared style in place. Use **Website → Settings** to download, import or reset the site style separately. Keep both JSON files to reopen a page with its site design.
+### Build one footer for every page
+
+In **Website → Layout → Footer**, choose **Build footer** if your Studio version supports it. Add a section and choose columns. Add a heading and text in one column and links in the other. Return to the page and open another example. Editing the footer there updates the same footer on every page. The header works the same way.
+
+### Save your work
+
+Each example still has its own draft. Switching pages or importing a project leaves the shared style in place. Use **Website → Settings** to download, import or reset the site style separately. Keep both JSON files to reopen a page with its site design.
 
 By default the style lasts for this tab session. To keep it through reloads, choose **Project files → Remember site style on this device**. This stores the style, including header, footer and menu links, in this browser for this playground. It does not store your projects or publish anything. Clear the checkbox to remove the saved copy and keep editing in this tab.
 
@@ -64,7 +70,7 @@ If **Start PHP preview** appears, choose it to render your draft with Kumwe Prod
 
 Open **Project files** and choose **Download project JSON**. To resume, choose **Import project JSON** and select your file. Import replaces the current draft. **Download save-intent JSON** describes a save request for an application. Only the project file reopens the workspace.
 
-To start over, choose **Reset demo** on the active page or **Restore tour** for the walking tour.
+**Reset demo** restores every example in the tab, including the blank page. It discards edits, imported drafts, form entries and the shared website design. It also turns off **Remember site style on this device** and removes the remembered design. Files already downloaded stay on your device. To clear only the design, use **Website → Settings**.
 
 ## Send feedback
 

@@ -75,6 +75,14 @@ function connect(component, callback) {
 function themeCanvas(blueprint) {
   apply(blueprint.shadowRoot, picker);
   apply(blueprint.shadowRoot?.querySelector('.local-canvas-host')?.shadowRoot, canvas);
+  // Shared header and footer builders mount their own editor and isolated canvas.
+  if (blueprint !== editor.contextualElement?.blueprintElement) return;
+  const region = blueprint.shadowRoot?.querySelector('kumwe-studio[data-site-region]');
+  connect(region, themeCanvas);
+  if (activeRegion !== region?.dataset.siteRegion) {
+    activeRegion = region?.dataset.siteRegion;
+    guide();
+  }
 }
 function configure(context) {
   context.localCanvasContext = rendering;
@@ -83,27 +91,14 @@ function configure(context) {
 }
 
 const hints = {
-  home: 'Select the illustration to replace it, or drag it to move it.',
+  home: 'Edit the page title in Content. Select the illustration to replace it.',
   studio: 'Drag a section to rearrange the page. Undo reverses the move.',
   contact: 'Use Model to add a field, then choose Try form to test it.',
   tour: 'Select the button on the page to edit its label and link.',
   blank: 'Choose Hero for a heading, text and button. You can also find it in Blocks.',
 };
-const headline = find('headline');
 const feedback = find('feedback');
-
-// Link the shortcut only to a heading still supplied by the editable title field.
-// Deleting a heading or importing an unrelated project can remove this path.
-function usesTitle(node) {
-  const source = node.bindings?.text?.source;
-  return (
-    (node.type === 'studio.core/heading' &&
-      source?.kind === 'entry-field' &&
-      source.fieldPath.length === 1 &&
-      source.fieldPath[0] === 'title') ||
-    Object.values(node.slots ?? {}).some((children) => children.some(usesTitle))
-  );
-}
+let activeRegion;
 
 function needsPicture(node) {
   return (
@@ -119,8 +114,6 @@ function guide() {
   const files = editor.hasAttribute('project-files');
   const minimized = context.currentPresentation === 'minimized';
   const content = context.currentMode === 'content';
-  headline.hidden = form || files || minimized || !drafts.get(current).hasHeadline;
-  headline.textContent = content ? 'Back to page' : 'Edit headline';
   if (form) feedback.textContent = 'Use sample details to try the form. Nothing is submitted.';
   else if (files)
     feedback.textContent =
@@ -129,6 +122,8 @@ function guide() {
   else if (content) feedback.textContent = 'Edit a field and press Tab to update the page.';
   else if (context.currentMode === 'model')
     feedback.textContent = 'Add fields here, then fill them in under Content.';
+  else if (activeRegion)
+    feedback.textContent = 'Arrange blocks in the ' + activeRegion + '. Choose Done to see it on the page.';
   else if (drafts.get(current).needsPicture)
     feedback.textContent = 'Select the empty Image block and choose a picture from the media library.';
   else if (drafts.get(current).imported)
@@ -138,26 +133,6 @@ function guide() {
   else feedback.textContent = hints[current];
 }
 
-headline.addEventListener('click', async () => {
-  if (opening) return;
-  const context = editor.contextualElement;
-  const mode = context.currentMode === 'content' ? 'blueprint' : 'content';
-  context.setMode(mode);
-  await context.updateComplete;
-  await context.blueprintElement?.updateComplete;
-  if (context !== editor.contextualElement || context.currentMode !== mode) return;
-
-  // Studio owns validation and edits. Only move focus to its existing field.
-  if (mode === 'content') {
-    const title = context.shadowRoot.querySelector('[data-field-path="title"] input[type="text"]');
-    if (title && !title.disabled) {
-      title.focus();
-      title.select();
-      return;
-    }
-  }
-  context.shadowRoot.querySelector('[role="tab"][aria-selected="true"]')?.focus();
-});
 editor.addEventListener('studio-contextual-mode-change', guide);
 editor.addEventListener('studio-contextual-presentation-change', guide);
 
@@ -216,30 +191,12 @@ function track() {
   const draft = drafts.get(current);
   draft.json = json;
   draft.dirty = draft.original !== json;
-  const { capabilities, state } = editor.project;
-  const wasAvailable = draft.hasHeadline;
+  const { state } = editor.project;
   const neededPicture = draft.needsPicture;
   const hadBlocks = draft.hasBlocks;
   draft.hasBlocks = state.blueprint.roots.length > 0;
   draft.needsPicture = state.blueprint.roots.some(needsPicture);
-  draft.hasHeadline =
-    capabilities.modes.includes('content') &&
-    capabilities.modes.includes('blueprint') &&
-    state.model.fields.some(
-      (field) =>
-        field.id === 'title' &&
-        field.kind === 'string' &&
-        field.cardinality === 'one' &&
-        !field.authoring?.hidden &&
-        !field.authoring?.readOnly,
-    ) &&
-    state.blueprint.roots.some(usesTitle);
-  if (
-    wasAvailable !== draft.hasHeadline ||
-    neededPicture !== draft.needsPicture ||
-    hadBlocks !== draft.hasBlocks
-  )
-    guide();
+  if (neededPicture !== draft.needsPicture || hadBlocks !== draft.hasBlocks) guide();
   find('visitor-form').hidden = !state.model.fields.some(
     (field) =>
       field.semanticRole === 'workshop.local/title' ||
@@ -271,21 +228,49 @@ editor.addController({
   },
 });
 
-async function show(id, reset = false) {
-  if (opening) return;
-  if (!samples.has(id)) id = 'home';
-  if (current === id && !reset) return;
+function setFilesVisible(visible) {
+  editor.toggleAttribute('project-files', visible);
+  find('files').setAttribute('aria-expanded', String(visible));
+  find('site-options').hidden = !visible || !('siteStyle' in editor);
+}
+
+function resetDemo() {
+  if (!current || opening) return;
   track();
+  const changed = [...drafts.values()].some((draft) => draft.dirty || draft.imported);
+  const design = website.hasChanges();
   if (
-    reset &&
-    drafts.get(id)?.dirty &&
-    !confirm('Discard changes to this example? Download project JSON first to keep your edits.')
+    (changed || design || !find('form-view').hidden) &&
+    !confirm(
+      'Reset all examples? This discards edits, imported drafts and form entries in this tab.' +
+        (design ? ' It also clears your shared design and its saved copy on this device.' : '') +
+        '\n\nTo keep a copy, cancel and download drafts from Project files' +
+        (design ? ' and the design from Website → Settings.' : '.'),
+    )
   )
     return;
+
+  // Clear stored drafts as well as the active one. Back and Forward must not
+  // resurrect old work. Only the playground's own storage key is removed.
+  website.reset();
+  drafts.clear();
+  for (const page of pages) page.removeAttribute('data-changed');
+  setFilesVisible(false);
+  find('project').open = false;
+  const active = current;
+  current = undefined;
+  return show(active);
+}
+
+async function show(id) {
+  if (opening) return;
+  if (!samples.has(id)) id = 'home';
+  if (current === id) return;
+  track();
   opening = true;
   try {
     closeForm();
-    const saved = reset ? null : drafts.get(id);
+    const saved = drafts.get(id);
     editor.importProjectJson(saved?.json ?? samples.get(id));
     await editor.updateComplete;
     const context = editor.contextualElement;
@@ -298,8 +283,8 @@ async function show(id, reset = false) {
     }
     current = id;
     updateGallery(id);
-    updateSitePages(id);
-    find('sample').textContent = id === 'tour' ? 'Restore tour' : 'Reset demo';
+    website.showPage(id);
+    find('sample').disabled = false;
     find('loading').hidden = true;
   } finally {
     opening = false;
@@ -318,9 +303,7 @@ find('project').addEventListener('toggle', () => {
   else find('snapshot').textContent = '';
 });
 find('files').addEventListener('click', () => {
-  const visible = editor.toggleAttribute('project-files');
-  find('files').setAttribute('aria-expanded', String(visible));
-  find('site-options').hidden = !visible || !('siteStyle' in editor);
+  setFilesVisible(!editor.hasAttribute('project-files'));
   closeForm();
 });
 find('visitor-form').addEventListener('click', () => {
@@ -338,14 +321,14 @@ find('visitor-form').addEventListener('click', () => {
   find('visitor-form').setAttribute('aria-expanded', 'true');
   guide();
 });
-find('sample').addEventListener('click', () => show(current, true));
+find('sample').addEventListener('click', resetDemo);
 const pages = [...document.querySelectorAll('.examples [data-demo]')];
 async function selectPage(page) {
   if (page.dataset.demo === current || opening) return;
   await show(page.dataset.demo);
   history.pushState(null, '', page.href);
 }
-const updateSitePages = connectSite(editor, new URL(site.base, document.baseURI), pages, selectPage);
+const website = connectSite(editor, new URL(site.base, document.baseURI), pages, selectPage);
 for (const a of pages) {
   a.addEventListener('click', (event) => {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)

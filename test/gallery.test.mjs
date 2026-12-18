@@ -94,7 +94,7 @@ test('mobile gallery keeps drafts separate across history, reset and file import
   assert.deepEqual(errors, []);
 });
 
-test('the headline shortcut edits the native field and follows the current project', async (t) => {
+test('Content edits the bound title without a second toolbar path', async (t) => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   t.after(() => browser.close());
   for (const [base, width, demo, name, tag] of [
@@ -111,8 +111,9 @@ test('the headline shortcut edits the native field and follows the current proje
       await page.goto(url + '?demo=' + demo);
       const editor = page.locator('kumwe-studio-standalone');
       const heading = editor.locator('.local-canvas-host ' + tag).first();
-      const edit = page.getByRole('button', { name: 'Edit headline', exact: true });
-      const back = page.getByRole('button', { name: 'Back to page', exact: true });
+      assert.equal(await page.locator('#headline').count(), 0);
+      const edit = editor.getByRole('tab', { name: 'Content', exact: true });
+      const back = editor.getByRole('tab', { name: 'Blueprint', exact: true });
       const field = editor.getByRole('textbox', { name, exact: true });
       const state = () => editor.evaluate((el) => el.project.state);
       await heading.waitFor();
@@ -120,17 +121,9 @@ test('the headline shortcut edits the native field and follows the current proje
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       assert.ok((await heading.boundingBox()).y < 600);
       await edit.press('Enter');
-      await field.waitFor();
-      await field.evaluate((input) => {
-        if (
-          !input.matches(':focus') ||
-          input.selectionStart !== 0 ||
-          input.selectionEnd !== input.value.length
-        )
-          throw Error('The existing headline must be ready to replace');
-      });
       const title = 'Windhoek by night';
-      await page.keyboard.type(title);
+      await field.fill(title);
+      await field.press('Tab');
       await back.click();
       await heading.waitFor();
       assert.equal(await heading.textContent(), title);
@@ -140,9 +133,9 @@ test('the headline shortcut edits the native field and follows the current proje
       assert.equal(changed.entry.values.title, title);
 
       await page.locator('[data-demo=blank]').click();
-      await edit.waitFor({ state: 'hidden' });
+      await page.locator('[data-demo=blank][aria-current]').waitFor();
       await page.locator('[data-demo=' + demo + ']').click();
-      await edit.waitFor();
+      await heading.waitFor();
       assert.equal(await heading.textContent(), title);
 
       // Keep the title field but remove the heading it supplies.
@@ -156,7 +149,7 @@ test('the headline shortcut edits the native field and follows the current proje
       });
       await page.locator('#feedback', { hasText: 'Project imported' }).waitFor();
       await page.locator('#files').click();
-      assert.ok(await edit.isHidden());
+      assert.equal(await page.locator('#headline').count(), 0);
       assert.deepEqual((await state()).blueprint.roots, []);
       assert.deepEqual(errors, []);
     });
