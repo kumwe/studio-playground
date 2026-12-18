@@ -1,19 +1,19 @@
-/* Adopted by the three Studio editor roots. The rendered page has its own sheet. */
+/* The host supplies typography and frame controls. Studio owns the outline,
+   library, inspector and responsive panel widths in every builder. */
 :host {
-  --studio-border: #dbe2ed;
+  --studio-border: #e0e2e6;
   --studio-panel: #fff;
-  --studio-primary: #354fc7;
-  --studio-muted: #50607a;
-  --studio-panel-width: clamp(18rem, 23vw, 22rem);
-  color: #22314b;
+  --studio-primary: #0967bd;
+  --studio-muted: #59626b;
+  color: #30363c;
   color-scheme: light;
   font:
-    400 0.91rem/1.45 Inter,
+    400 0.875rem/1.45 Inter,
     ui-sans-serif,
     system-ui,
     sans-serif;
   accent-color: var(--studio-primary);
-  scrollbar-color: #a5b1c9 #f1f4fa;
+  scrollbar-color: #b6bbc1 transparent;
 }
 
 :host(:not([project-files])) .standalone-boundary {
@@ -26,15 +26,14 @@
 .statusbar,
 .canvas-toolbar,
 .pane-switcher,
-.preview-canvas-status,
-.inspector-binding-control {
+.preview-canvas-status {
   background: var(--studio-panel);
   border-color: var(--studio-border);
 }
 
 .standalone-boundary,
 .contextual-workspace:not([data-presentation='fullscreen']) {
-  border-radius: 0.9rem;
+  border-radius: 0.2rem;
 }
 
 .standalone-control,
@@ -63,8 +62,8 @@
 }
 
 .contextual-identity h1 {
-  font-size: 0.99rem;
-  letter-spacing: -0.02em;
+  font-size: 0.9375rem;
+  font-weight: 550;
   overflow-wrap: anywhere;
 }
 
@@ -104,38 +103,44 @@
   --studio-primary: #50d8ff;
 }
 
-button,
-input[type='file'] {
+:where(.standalone-boundary, .contextual-workspace) :is(button, input[type='file']) {
   box-sizing: border-box;
   min-block-size: 2.15rem;
   max-inline-size: 100%;
   background: white;
-  color: #30415e;
-  border: 1px solid #d3dbea;
-  border-radius: 0.55rem;
+  color: inherit;
+  border: 1px solid var(--studio-border);
+  border-radius: 0.1875rem;
   padding: 0.36rem 0.62rem;
   font-size: 0.815rem;
-  font-weight: 475;
+  font-weight: 450;
   overflow-wrap: anywhere;
 }
 
-button:hover:not(:disabled),
-.palette button:hover:not(:disabled) {
-  background: #f0f3ff;
-  border-color: var(--studio-primary);
+:where(.standalone-boundary, .contextual-workspace) button:enabled:hover {
+  color: var(--studio-primary);
+  background: #f2f6fa;
 }
 
-button[aria-selected='true'],
-button[aria-pressed='true'],
-button[aria-expanded='true'] {
-  background: #eaf0ff;
-  color: #2b43ad;
-  border-color: #8398e1;
+.contextual-mode-tabs button,
+.contextual-presentations button,
+.pane-switcher button {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+  border-block-end-width: 2px;
+}
+
+.contextual-mode-tabs button[aria-selected='true'],
+.contextual-presentations button[aria-pressed='true'],
+.pane-switcher button[aria-pressed='true'],
+.canvas-toolbar button[aria-pressed='true'] {
+  color: var(--studio-primary);
+  border-color: transparent;
+  border-block-end: 2px solid currentColor;
   box-shadow: none;
 }
 
-.contextual-mode-tab[aria-selected='true'],
-.add-blocks-toggle,
 .model-field-add {
   color: white;
   background: var(--studio-primary);
@@ -143,20 +148,16 @@ button[aria-expanded='true'] {
   font-weight: 550;
 }
 
-:is(.contextual-mode-tab[aria-selected='true'], .add-blocks-toggle, .model-field-add):hover:not(
-    :disabled
-  ) {
-  background: #263899;
+.model-field-add:enabled:hover {
+  background: #07579e;
   color: white;
 }
 
-input:not([type='file']),
-select,
-textarea,
-[contenteditable='true'] {
+:where(.standalone-boundary, .contextual-workspace)
+  :is(input:not([type='file']), select, textarea, [contenteditable='true']) {
   background: white;
-  color: #172440;
-  border-color: #9ca9c1;
+  color: inherit;
+  border-color: #adb3bb;
   box-sizing: border-box;
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -204,25 +205,17 @@ textarea,
   font-size: 0.86rem;
 }
 
+.canvas-toolbar button {
+  border-radius: 0;
+  border-block-end-width: 2px;
+}
+
 .canvas-toolbar {
   gap: 0.4rem;
   padding: 0.4rem 0.65rem;
 }
 
-.outline .hint {
-  margin-block: 0.3rem 0.8rem;
-}
-
-/* Secondary tools stay quiet until focused, selected or hovered. */
-.contextual-presentation-button:not([aria-pressed='true']) {
-  border-color: transparent;
-  background: transparent;
-  color: #445574;
-}
-
 .contextual-presentations {
-  background: #f2f5fa;
-  border-radius: 0.55rem;
   gap: 0.1rem;
 }
 
@@ -231,24 +224,6 @@ textarea,
   min-block-size: 1.95rem;
   margin-block-end: 0.25rem;
   margin-inline-end: 0.25rem;
-}
-
-/* Block boundaries belong to the outline. Keep the page clear until a block is active. */
-.outline .map-slot {
-  background: transparent;
-}
-
-.outline .map-row > .outline-entry {
-  background: white;
-  border: 1px solid var(--studio-border);
-  border-radius: 0.3rem;
-  color: #3b4e69;
-}
-
-.outline .map-row > .outline-entry:is([data-hovered='true'], :focus-visible, [aria-pressed='true']) {
-  background: #eef6ff;
-  border-color: var(--studio-primary);
-  color: var(--studio-primary);
 }
 
 /* Keep the beta.16 page usable while it still supplies four-way arrows.
@@ -277,88 +252,19 @@ textarea,
   }
 }
 
-.map-row:hover > .outline-entry .map-handle,
-.map-row .outline-entry[data-carrying] .map-handle,
+.map-row:hover > .outline-entry .map-handle:has(> svg),
+.map-row .outline-entry[data-carrying] .map-handle:has(> svg),
 .outline:not(:has(.map-row:hover)) .outline-entry:focus-visible .map-handle:has(> svg) {
   visibility: visible;
   pointer-events: auto;
 }
 @media (any-pointer: coarse) {
   .outline:not(:has(.map-row:hover, .outline-entry:focus-visible))
-    .outline-entry[aria-pressed='true'] .map-handle:has(> svg) {
+    .outline-entry[aria-pressed='true']
+    .map-handle:has(> svg) {
     visibility: visible;
     pointer-events: auto;
   }
-}
-
-/* The enclosing region still names the slot. Keep multi-slot and empty
-   destinations explicit, along with labels inside an opened container. */
-.map-item > .map-slot[data-level='false']:only-of-type:has(> .tree) > .outline-slot-label {
-  display: none;
-}
-
-.map-slot > .tree {
-  padding: 0;
-  margin-block-start: 0.1875rem;
-}
-
-.map-slot > .tree[data-columns] {
-  gap: 0.1875rem;
-}
-
-.map-slot > .tree:not([data-columns='1']) {
-  row-gap: 0.5rem;
-}
-
-.map-row .outline-entry > .map-link {
-  position: absolute;
-  inset-inline-end: 0.375rem;
-  inset-block-start: 0.3125rem;
-}
-
-.map-link .builder-icon {
-  font-size: 0.875rem;
-}
-
-.outline-controls .outline-move-destination-label .builder-icon {
-  display: none;
-}
-
-.outline-controls .outline-move-destination {
-  padding-inline-start: 0.375rem;
-  text-overflow: ellipsis;
-}
-
-@container (max-width: 11rem) {
-  .map-row .outline-entry {
-    flex-direction: column;
-    gap: 0.1875rem;
-    padding: 0.5625rem 0.25rem;
-    font-size: 0.75rem;
-  }
-
-  .map-row .map-handle {
-    inset-block-end: auto;
-    block-size: 1.5rem;
-  }
-
-  .map-item > .outline-controls {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border: 1px solid var(--studio-border);
-    border-radius: 0.3rem;
-    margin-block-start: 0.1875rem;
-  }
-
-  .outline-controls > .map-inserts,
-  .outline-controls > .outline-move-destination-label {
-    grid-column: 1 / -1;
-    justify-content: center;
-  }
-}
-
-.outline-slot-label {
-  color: var(--studio-muted);
 }
 
 @media (max-width: 54rem) {
@@ -397,7 +303,7 @@ textarea,
     grid-area: 1 / 1;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
     column-gap: 19rem;
-    border-radius: 0.9rem 0.9rem 0 0;
+    border-radius: 0.2rem 0.2rem 0 0;
   }
   .contextual-body:not([hidden]) {
     display: contents;
@@ -443,7 +349,8 @@ textarea,
     justify-content: space-evenly;
     gap: 0;
   }
-  .contextual-presentations button {
+  .contextual-presentations button,
+  .pane-switcher button {
     flex: 1 1 auto;
   }
   .contextual-save-actions {

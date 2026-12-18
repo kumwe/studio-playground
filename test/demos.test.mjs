@@ -124,7 +124,11 @@ test('the homepage outline shows block edges and one contextual grip', async (t)
   assert.equal(await grips.count(), 0);
   assert.ok(await entries.evaluateAll((rows) => rows.every((row) => {
     const style = getComputedStyle(row);
-    return style.borderTopWidth === '1px' && style.borderTopColor !== 'rgba(0, 0, 0, 0)';
+    // Section and column labels keep the same 1px space but reveal their stroke on hover.
+    const label = row.matches(
+      ':is([data-section="true"], [data-columns-block]) > .map-row > button, .map-row > button[aria-label]',
+    );
+    return style.borderTopWidth === '1px' && (label || style.borderTopColor !== 'rgba(0, 0, 0, 0)');
   })));
   const color = () => grid.evaluate((row) => getComputedStyle(row).borderTopColor);
   const idle = await color();

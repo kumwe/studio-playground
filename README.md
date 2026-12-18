@@ -18,7 +18,7 @@ Switch between examples without leaving this tab. **Reset demo** restores all ex
 
 ## Share a style across examples
 
-On Studio versions offering **Website**, choose **Style → Typography** and set the H1 default. Use **Pages** to move to another example and see the same design on different content. **Settings** manages site style JSON separately from project files. **Project files → Remember site style on this device** opts into browser storage for the shared profile alone. The [walkthrough](guides/try.md#style-every-example) covers defaults, page exceptions and block choices.
+On Studio versions offering **Website**, choose **Style → Typography** and set the H1 default. Open **Layout → Footer** to build a footer that follows every page. Use **Pages** to move to another example and see the same design on different content. **Settings** manages site style JSON separately from project files. **Project files → Remember site style on this device** opts into browser storage for the shared profile alone. The [walkthrough](guides/try.md#style-every-example) covers defaults, page exceptions and block choices.
 
 The [font builder](fonts.mjs) packages ten open font families from locked Fontsource packages. The live editor and extracted starters serve these assets from their own origin. No visitor-supplied font URLs or third-party font requests are needed. The PHP demo uses its pinned Studio release and original styling.
 
