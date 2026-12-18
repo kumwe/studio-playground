@@ -76,11 +76,14 @@ function themeCanvas(blueprint) {
   apply(blueprint.shadowRoot, picker);
   apply(blueprint.shadowRoot?.querySelector('.local-canvas-host')?.shadowRoot, canvas);
   // Shared header and footer builders mount their own editor and isolated canvas.
-  if (blueprint !== editor.contextualElement?.blueprintElement) return;
-  const region = blueprint.shadowRoot?.querySelector('kumwe-studio[data-site-region]');
-  connect(region, themeCanvas);
-  if (activeRegion !== region?.dataset.siteRegion) {
+  const page = editor.contextualElement?.blueprintElement;
+  const region = page?.shadowRoot?.querySelector('kumwe-studio[data-site-region]');
+  if (blueprint === page && region) return connect(region, themeCanvas);
+  if (blueprint !== (region ?? page)) return;
+  const panel = blueprint.shadowRoot?.querySelector('[data-site-view]')?.dataset.siteView;
+  if (activeRegion !== region?.dataset.siteRegion || websitePanel !== panel) {
     activeRegion = region?.dataset.siteRegion;
+    websitePanel = panel;
     guide();
   }
 }
@@ -99,6 +102,20 @@ const hints = {
 };
 const feedback = find('feedback');
 let activeRegion;
+let websitePanel;
+const websiteHints = {
+  website:
+    'Choose Layout for the header and footer, Style for site defaults or Pages to switch drafts.',
+  layout: 'The header and footer are shared across examples. Open either one to edit it.',
+  headerStyle: 'These settings apply to the shared header on every example page.',
+  footerStyle: 'These settings apply to the shared footer on every example page.',
+  pages: 'Switch examples without losing your edits. Each page keeps its own draft in this tab.',
+  menus: 'Add links and choose where the menu appears on every page.',
+  modules: 'Reuse text, links or buttons in the header, footer or both.',
+  settings: 'Download the website design separately from your individual page drafts.',
+  typography:
+    'Choose a heading level or body text. Its default applies across examples unless overridden.',
+};
 
 function needsPicture(node) {
   return (
@@ -122,10 +139,16 @@ function guide() {
   else if (content) feedback.textContent = 'Edit a field and press Tab to update the page.';
   else if (context.currentMode === 'model')
     feedback.textContent = 'Add fields here, then fill them in under Content.';
+  else if (websitePanel)
+    feedback.textContent =
+      websiteHints[websitePanel] ??
+      'Shared styles apply to every example. Individual page and block settings take priority.';
   else if (activeRegion)
-    feedback.textContent = 'Arrange blocks in the ' + activeRegion + '. Choose Done to see it on the page.';
+    feedback.textContent =
+      'Arrange blocks in the ' + activeRegion + '. Changes apply to every example page.';
   else if (drafts.get(current).needsPicture)
-    feedback.textContent = 'Select the empty Image block and choose a picture from the media library.';
+    feedback.textContent =
+      'Select the empty Image block and choose a picture from the media library.';
   else if (drafts.get(current).imported)
     feedback.textContent = 'Use Project files to download a copy before leaving this tab.';
   else if (current === 'blank' && drafts.get(current).hasBlocks)

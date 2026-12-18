@@ -150,6 +150,8 @@ test('site defaults follow the active page, keep dynamic bindings and survive on
   await files.click();
   // Changes from Studio update the opted-in profile without touching project data.
   await editor.locator('.site-launch [data-site-open="website"]').click();
+  await page.locator('#feedback', { hasText: 'Choose Layout' }).waitFor();
+  const siteMenu = await editor.locator('.site-home').isVisible();
   await editor.locator('.site-row[data-site-open="style"]').click();
   await editor.locator('[data-site-open="typography"]').click();
   await editor.locator('.site-typography select[name="level"]').selectOption('h1');
@@ -162,6 +164,13 @@ test('site defaults follow the active page, keep dynamic bindings and survive on
   await editor.locator('[data-site-open="pages"]').click();
   const pages = editor.locator('[data-site-view="pages"]');
   assert.equal(await pages.getByRole('button', { name: 'Kumwe home' }).count(), 0);
+  await page.locator('#feedback', { hasText: 'Switch examples' }).waitFor();
+  if (siteMenu) {
+    assert.equal(await editor.getByRole('button', { name: 'Page styles', exact: true }).count(), 0);
+    await pages.getByText('This page only', { exact: true }).waitFor();
+    await pages.getByRole('searchbox').fill('studio');
+    assert.equal(await pages.locator('.site-row').count(), 1);
+  }
   await pages.getByRole('button', { name: 'Studio page' }).click();
   await page.locator('[data-demo="studio"][aria-current]').waitFor();
   await themed();
@@ -214,20 +223,36 @@ test('Reset demo clears all drafts and remembered website settings, including th
   const original = await project();
   await editor.locator('.site-launch [data-site-open=website]').click();
   await editor.locator('.site-panel [data-site-open=layout]').click();
-  await editor.locator('.site-panel [data-site-open=footerStyle]').click();
+  await page.locator('#feedback', { hasText: 'Open either one to edit it' }).waitFor();
+  const openFooter = editor.locator('.site-panel [data-site-open=footerStyle]');
+  const direct = (await openFooter.getAttribute('data-build-region')) === 'footer';
+  await openFooter.click();
   const builder = editor.locator('[data-build-region=footer]');
   const footer = editor.locator('footer[data-studio-bar]');
-  if (await builder.count()) {
-    await builder.click();
+  if (direct || (await builder.count())) {
+    // The previous block builder opens via a second button in the appearance panel.
+    if (!direct) await builder.click();
     const region = editor.locator('kumwe-studio[data-site-region=footer]');
     await region.waitFor();
     await page.locator('#feedback', { hasText: 'Arrange blocks in the footer' }).waitFor();
-    await region.locator('button.pattern-apply[data-pattern-id="studio.pattern/hero"]').click();
+    const theme = (target) =>
+      target.evaluate((el) => getComputedStyle(el).getPropertyValue('--studio-primary'));
+    const pageBuilder = editor.locator('kumwe-studio:not([data-site-region])');
+    assert.equal(await theme(region), await theme(pageBuilder));
+    if (direct) {
+      await region.getByRole('button', { name: 'Appearance', exact: true }).click();
+      await page.locator('#feedback', { hasText: 'shared footer' }).waitFor();
+      await region.getByRole('button', { name: 'Back to Footer', exact: true }).click();
+      await page.locator('#feedback', { hasText: 'Arrange blocks in the footer' }).waitFor();
+      await region.getByRole('button', { name: 'Start with 2 columns', exact: true }).click();
+    } else {
+      await region.locator('button.pattern-apply[data-pattern-id="studio.pattern/hero"]').click();
+    }
     await region.locator('.canvas-page [data-studio-node]').first().waitFor();
     await editor.locator('[data-region-done]').click();
     await footer.locator('[data-studio-region-node]').first().waitFor();
     assert.ok(await editor.evaluate((el) => el.siteStyle.footerBlocks?.length > 0));
-    await page.locator('#feedback', { hasText: 'Edit the page title' }).waitFor();
+    await page.locator('#feedback', { hasText: 'shared' }).waitFor();
   } else {
     // The previous release supports text footers and shared typography.
     await editor.evaluate((el) => {

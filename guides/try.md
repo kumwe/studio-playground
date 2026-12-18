@@ -24,15 +24,20 @@
 
 If you see **Website** in the editor, the loaded Studio version supports a shared site style. Older channels, including the pinned PHP demo, keep their original appearance.
 
-1. Open **Website → Style → Typography** on the Kumwe homepage. Choose **H1**, expand **Default** and pick **Urbanist**. Select another colour or try a **Line** decoration.
+1. Open **Website → Style → Typography** on the Kumwe homepage. Choose **H1** and pick **Urbanist** under **Default**. Select another colour or try a **Line** decoration.
 2. Open **Website → Pages** and select **Studio page**. Its headline uses the same defaults. Change **Page title** in **Content** and return to **Blueprint**. The new words keep the shared font.
 3. Set a **Secondary** font for H1. Select a single heading and choose **Secondary** under its text settings. Changing the default now leaves that heading alone. Change the secondary font to update every H1 linked to it.
-4. Set **H2** or **Body** independently. Use **Page styles** only for exceptions on the current page. A block's own choices take priority over its page.
-5. Use **Layout** for the shared header, footer and width. Add links in **Menus**. Set the menu position in **Layout**, then check **Mobile**. Use **Style** for buttons, cards, form fields, navigation, links, spacing and animation defaults. Open **Workshop → Try form** to see your form and button choices on real controls.
+4. Set **H2** or **Body** independently. To give just one page different text settings, open **Website → Pages → This page only** when available. Individual block choices take priority.
+5. Use **Layout** for the shared header, footer and page width. Use **Menus** to add links. Choose where the menu appears, then check **Mobile**. Older versions keep menu position under **Layout**. Use **Style** for buttons, cards, form fields, navigation, links, spacing and animation defaults. Open **Workshop → Try form** to see your form and button choices on real controls.
 
 ### Build one footer for every page
 
-In **Website → Layout → Footer**, choose **Build footer** if your Studio version supports it. Add a section and choose columns. Add a heading and text in one column and links in the other. Return to the page and open another example. Editing the footer there updates the same footer on every page. The header works the same way.
+1. Choose **Website → Layout → Footer**. If your version shows **Build footer**, choose it to enter the builder.
+2. Start with two columns. Add a heading and text in the first column and links in the second. Select a block on the canvas or in the outline to change it.
+3. Use **Appearance** when available to adjust the footer as a whole. Open **Menus** to share a set of links or **Modules** to reuse a line of text in both the header and footer.
+4. Return to **Layout** and open another example in **Pages**. Your footer appears there too. Changes to its blocks follow every page, while the page content stays separate.
+
+Use **Website → Layout → Header** to build the top of every page in the same way.
 
 ### Save your work
 
