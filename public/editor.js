@@ -104,15 +104,14 @@ const feedback = find('feedback');
 let activeRegion;
 let websitePanel;
 const websiteHints = {
-  website:
-    'Choose Layout for the header and footer, Style for site defaults or Pages to switch drafts.',
+  website: 'Choose Layout for the header and footer, Style for site defaults or Menus for navigation.',
   layout: 'The header and footer are shared across examples. Open either one to edit it.',
-  headerStyle: 'These settings apply to the shared header on every example page.',
-  footerStyle: 'These settings apply to the shared footer on every example page.',
+  style: 'Set fonts, colours and component styles for every example. Individual overrides still apply.',
+  headerStyle: 'Adjust the background and spacing of the shared header.',
+  footerStyle: 'Adjust the background and spacing of the shared footer.',
   pages: 'Switch examples without losing your edits. Each page keeps its own draft in this tab.',
   menus: 'Add links and choose where the menu appears on every page.',
-  modules: 'Reuse text, links or buttons in the header, footer or both.',
-  settings: 'Download the website design separately from your individual page drafts.',
+  settings: 'Download, import or reset the shared website design separately from your page drafts.',
   typography:
     'Choose a heading level or body text. Its default applies across examples unless overridden.',
 };
@@ -145,7 +144,7 @@ function guide() {
       'Shared styles apply to every example. Individual page and block settings take priority.';
   else if (activeRegion)
     feedback.textContent =
-      'Arrange blocks in the ' + activeRegion + '. Changes apply to every example page.';
+      'Arrange blocks in the ' + activeRegion + '. In Outline, choose Add blocks for shared content.';
   else if (drafts.get(current).needsPicture)
     feedback.textContent =
       'Select the empty Image block and choose a picture from the media library.';
