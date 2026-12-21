@@ -151,6 +151,7 @@ test('site defaults follow the active page, keep dynamic bindings and survive on
   // Changes from Studio update the opted-in profile without touching project data.
   await editor.locator('.site-launch [data-site-open="website"]').click();
   await page.locator('#feedback', { hasText: 'Choose Layout' }).waitFor();
+  assert.match(await page.locator('#feedback').innerText(), /Menus for navigation/);
   const siteMenu = await editor.locator('.site-home').isVisible();
   await editor.locator('.site-row[data-site-open="style"]').click();
   await editor.locator('[data-site-open="typography"]').click();
@@ -240,6 +241,11 @@ test('Reset demo clears all drafts and remembered website settings, including th
     const pageBuilder = editor.locator('kumwe-studio:not([data-site-region])');
     assert.equal(await theme(region), await theme(pageBuilder));
     if (direct) {
+      assert.match(await page.locator('#feedback').innerText(), /Add blocks/);
+      await region.getByRole('button', { name: 'Add blocks', exact: true }).waitFor();
+      await region.getByRole('button', { name: 'Menus', exact: true }).click();
+      await page.locator('#feedback', { hasText: 'Add links' }).waitFor();
+      await region.getByRole('button', { name: 'Back to Footer', exact: true }).click();
       await region.getByRole('button', { name: 'Appearance', exact: true }).click();
       await page.locator('#feedback', { hasText: 'shared footer' }).waitFor();
       await region.getByRole('button', { name: 'Back to Footer', exact: true }).click();
